@@ -1,0 +1,30 @@
+{
+  "name": "superjson-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "play": "vite",
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "build:play": "vite build",
+    "lint": "eslint packages/*/src playground/src tests"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "catalog:lint",
+    "@iconify-json/hugeicons": "catalog:build",
+    "@superjson/core": "workspace:*",
+    "@superjson/vue": "workspace:*",
+    "@types/node": "catalog:types",
+    "@vitejs/plugin-vue": "catalog:build",
+    "eslint": "catalog:lint",
+    "tsx": "catalog:build",
+    "typescript": "catalog:types",
+    "unplugin-icons": "catalog:build",
+    "vite": "catalog:build",
+    "vue": "catalog:runtime",
+    "vue-tsc": "catalog:types"
+  }
+}
