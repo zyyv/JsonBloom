@@ -1,7 +1,7 @@
 {
   "name": "superjson-workspace",
-  "private": true,
   "type": "module",
+  "private": true,
   "packageManager": "pnpm@10.14.0",
   "scripts": {
     "build": "pnpm -r run build",
@@ -10,7 +10,8 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "build:play": "vite build",
-    "lint": "eslint packages/*/src playground/src tests"
+    "lint": "eslint packages/*/src playground/src tests",
+    "lint:fix": "eslint packages/*/src playground/src tests --fix"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",

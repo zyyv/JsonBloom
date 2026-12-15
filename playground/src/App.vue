@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { SuperJson } from '@superjson/vue'
-import { h, shallowRef } from 'vue'
+import { shallowRef } from 'vue'
 import Braces from '~icons/hugeicons/braces'
 import CodeXml from '~icons/hugeicons/code-xml'
 import Copy from '~icons/hugeicons/copy-01'
 import FileJson from '~icons/hugeicons/file-braces'
 import Sparkles from '~icons/hugeicons/sparkles'
 import Check from '~icons/hugeicons/tick-02'
+import { plugins } from './plugins'
 import sample from './sample.json'
 
 const locationOrigin = location.origin
@@ -19,17 +20,6 @@ const source = JSON.stringify(data, null, 2)
 const size = (new Blob([source]).size / 1024).toFixed(1)
 const visual = shallowRef(true)
 const copied = shallowRef('Copy JSON')
-const plugins = [
-  {
-    name: 'status',
-    detect: ({ key }: { key: unknown }) => key === 'status',
-  },
-]
-const renderers = {
-  status: ({ node }: { node: { text: string } }) => h('span', {
-    class: ['status', node.text],
-  }, node.text),
-}
 async function copy() {
   try {
     await navigator.clipboard.writeText(source)
@@ -67,7 +57,7 @@ async function copy() {
         </button>
       </div>
     </div>
-    <SuperJson v-show="visual" show-line-numbers :table-max-height="360" :data="data" :plugins="plugins" :renderers="renderers" :iframe-origins="[locationOrigin]" />
+    <SuperJson v-show="visual" show-line-numbers :table-max-height="360" :data="data" :plugins="plugins" :iframe-origins="[locationOrigin]" />
     <pre v-if="!visual">{{ source }}</pre>
   </main>
 </template>

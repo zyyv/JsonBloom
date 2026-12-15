@@ -1,8 +1,11 @@
 import type { JsonNode, Options } from '@superjson/core'
 import type { Component, InjectionKey } from 'vue'
+import type { VuePlugin } from './plugins'
 import { inject } from 'vue'
 
 export interface ViewerProps extends Options {
+  plugins?: readonly VuePlugin[]
+  builtins?: readonly VuePlugin[]
   data: unknown
   renderers?: Record<string, Component>
   iframeOrigins?: string[]
@@ -12,7 +15,9 @@ export interface ViewerProps extends Options {
 }
 interface Viewer {
   props: ViewerProps
-  show: (node: JsonNode, event: Event) => void
+  plugin: (node: JsonNode) => VuePlugin | undefined
+  renderer: (node: JsonNode) => Component | undefined
+  show: (node: JsonNode, event: Event, image: boolean) => void
   hide: () => void
 }
 export const viewerKey: InjectionKey<Viewer> = Symbol('SuperJson')

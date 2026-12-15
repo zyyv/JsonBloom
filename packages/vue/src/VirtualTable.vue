@@ -38,8 +38,7 @@ function scroll(event: Event) {
         <tr v-for="(row, i) in rows" :key="range.start + i" :aria-rowindex="range.start + i + 2">
           <td v-for="cell in row" :key="String(cell.key)">
             <div class="cell" :title="cell.text">
-              <component :is="viewer.props.renderers![cell.kind]" v-if="Object.hasOwn(viewer.props.renderers ?? {}, cell.kind)" :node="cell" />
-              <ValueView v-else :node="cell" />
+              <ValueView :node="cell" />
             </div>
           </td>
         </tr>

@@ -1,26 +1,11 @@
-import { builtins } from './visuals.js'
+import type { Context, Options } from './registry.js'
+import { createPluginRegistry } from './registry.js'
 
-export * from './visuals.js'
+export * from './plugins/index.js'
+export * from './registry.js'
 
-export interface Context {
-  key: string | number | null
-  path: (string | number)[]
-  value: unknown
-  parent: Context | null
-  type: 'string' | 'number' | 'boolean' | 'array' | 'object' | 'null'
-}
-export interface Plugin {
-  name: string
-  detect: (ctx: Context) => number | boolean
-  accepts?: (value: unknown) => boolean
-  format?: (ctx: Context) => string
-}
-export interface Options {
-  plugins?: Plugin[]
-  rules?: Record<string, string | false>
-  disabled?: string[]
-}
 export interface JsonNode extends Context {
+  pluginName?: string
   kind: string
   text: string
   count: number
@@ -28,37 +13,7 @@ export interface JsonNode extends Context {
 }
 
 export function createInspector(options: Options = {}) {
-  const plugins = [
-    ...options.plugins ?? [],
-    ...builtins,
-  ].filter(p => !options.disabled?.includes(p.name))
-  const rules = Object.entries(options.rules ?? {}).map(([pattern, name]) => ({
-    parts: pattern.split('.'),
-    name,
-  })).sort((a, b) => a.parts.filter(k => k === '*').length - b.parts.filter(k => k === '*').length)
-
-  function resolve(ctx: Context) {
-    const rule = rules.find(({ parts }) => parts.length === ctx.path.length && parts.every((k, i) => k === '*' || k === String(ctx.path[i])))
-    let winner: Plugin | undefined
-    let best = 0
-    for (const plugin of plugins) {
-      if (rule && rule.name !== plugin.name)
-        continue
-      if (plugin.accepts && !plugin.accepts(ctx.value))
-        continue
-      if (rule)
-        return plugin
-      const result = plugin.detect(ctx)
-      const score = result === true
-        ? 100
-        : Number(result)
-      if (score > best) {
-        best = score
-        winner = plugin
-      }
-    }
-    return winner
-  }
+  const registry = createPluginRegistry(options)
 
   function visit(value: unknown, key: Context['key'], parent: Context | null): JsonNode {
     const array = Array.isArray(value)
@@ -76,13 +31,14 @@ export function createInspector(options: Options = {}) {
         ? [...parent.path, key]
         : [],
     }
-    const plugin = resolve(ctx)
+    const plugin = registry.resolve(ctx)
     const keys = type === 'object'
       ? Object.keys(value as object)
       : []
     const count = array ? value.length : keys.length
     return {
       ...ctx,
+      pluginName: plugin?.name,
       kind: plugin?.name ?? type,
       count,
       text: plugin?.format?.(ctx) ?? (type === 'object' || array
@@ -100,7 +56,8 @@ export function createInspector(options: Options = {}) {
       },
     }
   }
-  return (value: unknown) => visit(value, null, null)
+  const inspect = (value: unknown) => visit(value, null, null)
+  return Object.assign(inspect, { getPlugin: registry.get })
 }
 
 // JSON object insertion order can differ between rows of the same table.
