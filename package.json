@@ -2,7 +2,7 @@
   "name": "superjson-workspace",
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@10.14.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "pnpm -r run build",
     "play": "vite",
@@ -17,21 +17,21 @@
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
     "@superjson/core": "workspace:*",
+    "@superjson/react": "workspace:*",
+    "@superjson/ui": "workspace:*",
     "@superjson/vue": "workspace:*",
     "@types/node": "catalog:types",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-vue": "catalog:build",
     "eslint": "catalog:lint",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "catalog:build",
     "typescript": "catalog:types",
     "vite": "catalog:build",
     "vue": "catalog:runtime",
-    "vue-tsc": "catalog:types",
-    "@superjson/ui": "workspace:*",
-    "@superjson/react": "workspace:*",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "playwright-core": "^1.65.1"
+    "vue-tsc": "catalog:types"
   }
 }
