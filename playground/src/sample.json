@@ -12,6 +12,14 @@
     ],
     "published": true
   },
+  "colorSpaces": [
+    "#40288C",
+    "#7454F8",
+    "oklch(76% 0.13 290)",
+    "rgb(249 162 122)",
+    "hsl(160 60% 40%)",
+    "#096C9A80"
+  ],
   "dailyVisitors": [
     830,
     1050,

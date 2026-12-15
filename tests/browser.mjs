@@ -15,6 +15,15 @@ async function test() {
   try {
     browser = await chromium.launch({ executablePath: process.env.CHROME })
     const page = await browser.newPage()
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value) => {
+            window.lastCopy = value
+          },
+        },
+      })
+    })
     const errors = []
     page.on('pageerror', (e) => {
       errors.push(e.message)
@@ -41,7 +50,7 @@ async function test() {
         email: 'a@example.org',
         createdAt: 1735689600000,
       },
-      palette: ['#abc', '#def'],
+      palette: ['#abc', 'rgb(255 0 0 / 50%)', 'oklch(62% 0.18 270)'],
       series: [2, 4, 6],
       rows: Array.from({ length: 1000 }, (_, i) => ({ id: i, status: 'Pending' })),
     }
@@ -70,11 +79,29 @@ async function test() {
         await page.keyboard.press('Escape')
         await page.locator('.sj-preview').waitFor({ state: 'detached' })
       }
+      await button('Inspect #674ae8').click()
+      const popup = page.locator('.sj-color-popover:popover-open')
+      await popup.locator('[data-slot=colors-code]').first().waitFor()
+      assert.equal(await popup.locator('[data-slot=colors-ramp] button').count(), 11)
+      await popup.locator('[data-slot=colors-formats] button').first().click()
+      await popup.getByText('Copied #674AE8').waitFor()
+      assert.equal(await page.evaluate(() => window.lastCopy), '#674AE8')
+      await page.keyboard.press('Escape')
+      await popup.waitFor({ state: 'hidden' })
       await button('workspace').click()
       await page.locator('.sj-tag').first().waitFor({ state: 'detached' })
       await button('workspace').click()
       await button('palette').last().click()
       await page.locator('.sj-palette').waitFor()
+      const palette = page.locator('.sj-palette')
+      await palette.locator('[data-slot=colors-choice]').nth(1).click()
+      await palette.getByText('#FF000080 · 50% opacity').waitFor()
+      await palette.locator('[data-slot=colors-formats] button').nth(1).click()
+      await palette.getByText('Copied rgb(255 0 0 / 50%)').waitFor()
+      const shade = palette.locator('[data-slot=colors-ramp] button').first()
+      const label = await shade.getAttribute('aria-label')
+      await shade.click()
+      assert.equal(await page.evaluate(() => window.lastCopy), label.slice(5))
       await button('chart').click()
       await page.locator('.sj-chart svg').hover()
       await page.locator('.sj-chart small').first().filter({ hasText: '#' }).waitFor()

@@ -5,7 +5,9 @@ import type { Component, PropType } from 'vue'
 import { Sekiso, View } from '@sekiso/vue'
 import { createViewerApp, viewer } from '@superjson/ui'
 import { defineComponent, h, shallowRef } from 'vue'
+import ColorValue from './ColorValue.vue'
 import LinkValue from './LinkValue.vue'
+import PalettePanel from './PalettePanel.vue'
 import { EmailValue } from './plugins'
 import SeriesChart from './SeriesChart.vue'
 import SvgIcon from './SvgIcon.vue'
@@ -48,6 +50,8 @@ function Icon({ icon }: { icon: string | Component }) {
     : h(icon, { 'width': 14, 'height': 14, 'aria-hidden': true })
 }
 const outlets = {
+  color: ColorValue,
+  palette: PalettePanel,
   icon: Icon,
   table: Table,
   chart: ({ node }: { node: JsonNode }) => h(SeriesChart, { values: node.value as number[] }),

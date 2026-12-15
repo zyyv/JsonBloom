@@ -100,7 +100,11 @@ importers:
         specifier: catalog:types
         version: 3.4.1(typescript@6.0.3)
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      magic-color:
+        specifier: 2.4.0
+        version: 2.4.0
 
   packages/react:
     dependencies:
@@ -542,6 +546,18 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@magic-color/core@2.4.0':
+    resolution: {integrity: sha512-wy6RVlBWv2vxSy8lmzTM7R8cWFI+G3bvIlLksUIjvyh5xCbwCS8X6whxBq+Is/MrGDhjsBggz2zSbrgqRDnLng==}
+
+  '@magic-color/shared@2.4.0':
+    resolution: {integrity: sha512-Q7iwZ7mBlTjKq+ZUGrLAFRlejyoI0QE7mS6IqeJqM4h5r/do3Rf95D6fT80S5XkVltNIL/8AzrIMENvJsgVvSA==}
+
+  '@magic-color/theme@2.4.0':
+    resolution: {integrity: sha512-wSGAO2oQJ8vb2BnjudC3ZFJs1Dpuntm5/8esbg+js4MHud3+pmWz5B9mYNWXqXX7AR2oTJgOf0Js7NDBUEwKOQ==}
+
+  '@magic-color/transformer@2.4.0':
+    resolution: {integrity: sha512-FldaIqP5z5T/7drzOaAXFAv/4SfNCQriOwlVFfnAgqxBdpi8CjjT9xmDGe/Xdsu13Jzys89fmNCQKFUBzd0XQw==}
 
   '@ota-meshi/ast-token-store@0.3.0':
     resolution: {integrity: sha512-XRO0zi2NIUKq2lUk3T1ecFSld1fMWRKE6naRFGkgkdeosx7IslyUKNv5Dcb5PJTja9tHJoFu0v/7yEpAkrkrTg==}
@@ -1534,6 +1550,9 @@ packages:
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
+  magic-color@2.4.0:
+    resolution: {integrity: sha512-g84Nyswq2m+H1O8IoeaOFPVxQLQfwCZa7sXogszj2jK6j3B/6B33np1K+HCLEFMC8wURbTaggGJr4n1H7fmshg==}
+
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
@@ -2401,6 +2420,21 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@magic-color/core@2.4.0':
+    dependencies:
+      '@magic-color/shared': 2.4.0
+      '@magic-color/transformer': 2.4.0
+
+  '@magic-color/shared@2.4.0': {}
+
+  '@magic-color/theme@2.4.0':
+    dependencies:
+      '@magic-color/core': 2.4.0
+
+  '@magic-color/transformer@2.4.0':
+    dependencies:
+      '@magic-color/shared': 2.4.0
 
   '@ota-meshi/ast-token-store@0.3.0': {}
 
@@ -3411,6 +3445,11 @@ snapshots:
       p-locate: 5.0.0
 
   longest-streak@3.1.0: {}
+
+  magic-color@2.4.0:
+    dependencies:
+      '@magic-color/core': 2.4.0
+      '@magic-color/theme': 2.4.0
 
   magic-string@0.30.21:
     dependencies:

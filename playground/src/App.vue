@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { SuperJson, SvgIcon } from '@superjson/vue'
-import { computed, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, shallowRef } from 'vue'
 import { plugins } from './plugins'
-import ReactViewer from './ReactViewer.vue'
 import sample from './sample.json'
 
+const ReactViewer = defineAsyncComponent(() => import('./ReactViewer.vue'))
 const glyph = {
   braces: 'M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2',
   file: 'M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8ZM14 2v6h6M10 11q-1 0-1 1v1q0 1-1 1 1 0 1 1v1q0 1 1 1M14 11q1 0 1 1v1q0 1 1 1-1 0-1 1v1q0 1-1 1',

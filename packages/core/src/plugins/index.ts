@@ -9,6 +9,7 @@ import { timestamp } from './timestamp.js'
 import { url } from './url.js'
 
 export { chartPoints } from './chart.js'
+export { colorPaint, describeColor, isColor } from './color.js'
 export { isLink } from './url.js'
 
 // Declaration order breaks ties between built-in detectors.

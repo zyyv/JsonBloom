@@ -1,3 +1,4 @@
+@import './colors.css';
 .sj {
   --accent: var(--sj-accent, #674ae8);
   font: 14px/1.95 ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -83,22 +84,9 @@
   border-radius: 9px;
   font: 14px system-ui;
 }
-.sj-palette { display: flex; gap: 6px; flex-wrap: wrap }
 .sj small {
   font: 12px system-ui;
   color: #74798c;
-}
-.sj-palette span {
-  flex: 1;
-  min-width: 64px;
-  text-align: center;
-  font: 12px monospace;
-}
-.sj-palette i {
-  display: block;
-  height: 70px;
-  border-radius: 7px;
-  margin-bottom: 8px;
 }
 .sj-chart {
   padding: 0 2px;
@@ -159,9 +147,6 @@
 }
 .sj-numbered .sj-line:hover::before {
   color: var(--accent);
-}
-.sj-swatch, [data-slot=json-paint] {
-  background: var(--paint);
 }
 .sj-badge {
   display: inline-block;

@@ -14,5 +14,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "magic-color": "2.4.0"
   }
 }

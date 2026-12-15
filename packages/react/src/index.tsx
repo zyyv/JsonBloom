@@ -6,6 +6,7 @@ import { createModel, createPreview, createViewerApp, resolveIcon, viewer } from
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Chart } from './chart'
+import { ColorValue, PalettePanel } from './color'
 import '@superjson/ui/style.css'
 
 export { defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@superjson/ui'
@@ -104,6 +105,8 @@ function Native({ component: Component, node, text }: NodeProps & { component: C
 }
 // Sekiso registers named outlets as a heterogeneous dictionary.
 const outlets = {
+  color: ColorValue,
+  palette: PalettePanel,
   icon: Icon,
   button: Button,
   table: Table,

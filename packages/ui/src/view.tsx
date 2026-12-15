@@ -20,8 +20,6 @@ export function createViewerApp() {
     'children',
     'hint',
     'tag',
-    'swatch',
-    'palette',
     'panel',
     'string',
     'number',
@@ -76,11 +74,7 @@ export const viewer = defineView(primitive, {
     children: 'div',
     hint: 'span',
     tag: 'span',
-    swatch: 'i',
-    palette: 'div',
     panel: 'div',
-    tile: 'span',
-    paint: 'i',
     string: 'span',
     number: 'span',
     boolean: 'span',
@@ -130,14 +124,8 @@ export const viewer = defineView(primitive, {
         return <Outlet name="native" component={component} node={node} text={text} />
       if (kind === 'image' || kind === 'url' || kind === 'email')
         return <Outlet name="link" node={node} text={text} kind={kind} />
-      if (kind === 'color') {
-        return (
-          <s.String>
-            <s.Swatch vars={{ paint: node.text }} />
-            {text}
-          </s.String>
-        )
-      }
+      if (kind === 'color')
+        return <Outlet name="color" node={node} text={text} />
       if (node.type === 'number')
         return <s.Number>{text}</s.Number>
       if (node.type === 'boolean')
@@ -250,25 +238,16 @@ export const viewer = defineView(primitive, {
           <s.Panel>
             {plugin?.panel
               ? <Outlet name="native" component={plugin.panel} node={node} />
-              : kind === 'palette'
-                ? (
-                    <s.Palette>
-                      {(node.value as string[]).map((color, i) => (
-                        <s.Tile key={i}>
-                          <s.Paint vars={{ paint: color }} />
-                          {color}
-                        </s.Tile>
-                      ))}
-                    </s.Palette>
-                  )
-                : (
-                    <Outlet
-                      name={kind === 'table'
+              : (
+                  <Outlet
+                    name={kind === 'palette'
+                      ? 'palette'
+                      : kind === 'table'
                         ? 'table'
                         : 'chart'}
-                      node={node}
-                    />
-                  )}
+                    node={node}
+                  />
+                )}
           </s.Panel>
         )}
         {visible && !inline && (

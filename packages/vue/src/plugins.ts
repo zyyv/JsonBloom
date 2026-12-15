@@ -4,6 +4,7 @@ import type { Component } from 'vue'
 import { builtins } from '@superjson/core'
 import { icons, resolveIcon } from '@superjson/ui'
 import { h } from 'vue'
+import ColorValue from './ColorValue.vue'
 import LinkValue from './LinkValue.vue'
 import PalettePanel from './PalettePanel.vue'
 import SeriesChart from './SeriesChart.vue'
@@ -42,15 +43,7 @@ export function EmailValue({ node, text }: ValueProps) {
 
 const compact = (node: JsonNode) => node.count <= 12
 const views: Record<BuiltinName, Views> = {
-  color: {
-    valueView: ({ node, text }: ValueProps) => h('span', { class: 'sj-string' }, [
-      h('i', {
-        class: 'sj-swatch',
-        style: { backgroundColor: node.text },
-      }),
-      text,
-    ]),
-  },
+  color: { valueView: ColorValue },
   url: { valueView: LinkValue },
   image: {
     valueView: ({ node, text }: ValueProps) => h(LinkValue, { node, text, image: true }),

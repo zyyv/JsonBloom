@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { JsonNode } from '@superjson/core'
-import { computed } from 'vue'
+import type { NodeProps } from './plugins'
+import { View } from '@sekiso/vue'
+import { colorView } from '@superjson/ui'
 
-const { node } = defineProps<{ node: JsonNode }>()
-const colors = computed(() => node.value as string[])
+defineProps<NodeProps>()
 </script>
 
 <template>
   <div class="sj-palette">
-    <span v-for="(color, i) in colors" :key="i"><i :style="{ backgroundColor: color }" />{{ color }}</span>
+    <View :of="colorView" :input="node.value as string[]" />
   </div>
 </template>
