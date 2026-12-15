@@ -11,13 +11,18 @@ pnpm install
 pnpm play
 ```
 
-The playground imports the workspace sources with Vite aliases. Edit `playground/src/sample.json` to change the fixture. The app resolves preview paths against the local origin.
+Choose Vue or React in the header. Edit JSON under **Raw**, then choose **Enhanced**. Both adapters read the same document. Invalid JSON keeps the last valid preview and disables Enhanced until corrected. The playground imports workspace sources with Vite aliases. Edit `playground/src/sample.json` to change the fixture. The app resolves preview paths against the local origin.
 
 ## Packages
 
 - `@superjson/core` provides the framework-independent inspector, semantic plugins, table alignment and chart coordinates.
-- `@superjson/vue` provides the Vue 3.5+ viewer, raw views, progressive rendering and previews.
-- TODO — add a React adapter over the same inspector.
+- `@superjson/ui` owns the Sekiso tree and table views, shared badges, preview logic and styles.
+- `@superjson/vue` provides the Vue 3.5+ component and native Vue plugin hooks.
+- `@superjson/react` provides the React 19 component and native React plugin hooks.
+
+These examples use local workspace packages. Each application needs only its framework adapter and the matching stylesheet. The two adapters share the inspector and Sekiso view. They mount links, buttons, interactive SVG charts and scroll containers through framework outlets.
+
+### Vue
 
 ```vue
 <script setup lang="ts">
@@ -36,6 +41,41 @@ const data = {
 </template>
 ```
 
+### React
+
+```tsx
+import { SuperJson } from '@superjson/react'
+import '@superjson/react/style.css'
+
+const data = {
+  profile: { theme: '#674ae8', tags: ['React', 'Design'] },
+  visitors: [3, 5, 2, 8],
+  users: [{ id: 1, joinedAt: 1735689600000 }],
+}
+
+export function Inspector() {
+  return <SuperJson data={data} showLineNumbers tableMaxHeight={360} />
+}
+```
+
+Pass parsed JSON. Replace the data object when editing it. The viewer keeps folding and panel state per instance and resets it when its model is replaced. Keep plugin arrays and rules stable between React renders. In server-component apps create plugin functions in a client module.
+
+## SVG icons
+
+The Vue and React viewers use local SVG paths with a 24 × 24 viewBox and currentColor strokes. The optional `icon` prop accepts a partial map for `fold`, `chart`, `table`, `palette`, `email` and `image`. A string supplies the SVG path's `d` value. Set an entry to `false` to hide its icon. Omitted entries keep their defaults.
+
+```vue
+<SuperJson :data="data" :icon="{ chart: 'M3 19L10 9L15 14L21 4', email: false }" />
+```
+
+```tsx
+<SuperJson data={data} icon={{ chart: 'M3 19L10 9L15 14L21 4', email: false }} />
+```
+
+Both adapters export `icons` and `IconMap`. A shared plugin can set `icon: icons.chart` for its annotation or panel toggle. An annotation can also provide its own `icon` per value. Native plugins still accept framework components. Use path data only, without SVG markup.
+
+Try changing `"icon": "palette"` to `"icon": "table"` in the playground. Its [example plugin](playground/src/plugins.ts) looks up known local names and leaves other values as ordinary JSON. The viewer never treats JSON strings as SVG markup.
+
 ## Recognition
 
 Call `createInspector(options)(data)` on parsed JSON. Use `node.children(offset, limit)` to materialize a range. Array recognition checks the full array for consistency. Only the requested rows become nodes.
@@ -44,12 +84,12 @@ Built-ins recognize hex colors, HTTP(S) links and images, email, ISO timestamps,
 
 - `plugins` adds detectors returning a score or boolean. True scores 100. Higher scores win and user plugins win ties with built-ins.
 - `rules` maps dot paths to plugin names or false. A wildcard matches one segment. More specific paths win. Forced plugins must still pass their shape checks.
-- `disabled` excludes plugin names. `renderers` maps a semantic name to a Vue component receiving a node prop. See the status badge in the playground.
+- `disabled` excludes plugin names. `renderers` maps a semantic name to a framework component receiving a node prop. See the status badge in the playground.
 - `iframeOrigins` allows exact trusted origins for sandboxed link previews. The default list is empty. Image previews load on hover or focus. Disable the image plugin for untrusted remote images.
 
 ## Plugins
 
-The [Core catalog](packages/core/src/plugins/index.ts) lists nine built-ins in registration order. Each has a [Vue view](packages/vue/src/plugins.ts). The playground registers one additional user plugin.
+The [Core catalog](packages/core/src/plugins/index.ts) lists nine built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers two additional user plugins.
 
 | Plugin | Source | Recognizes and displays |
 | --- | --- | --- |
@@ -62,6 +102,7 @@ The [Core catalog](packages/core/src/plugins/index.ts) lists nine built-ins in r
 | [palette](packages/core/src/plugins/palette.ts) | Built-in | Hex color array with a palette panel |
 | [chart](packages/core/src/plugins/chart.ts) | Built-in | Two or more finite numbers as a line chart |
 | [table](packages/core/src/plugins/table.ts) | Built-in | Flat records with matching keys as a virtualized table |
+| [icon](playground/src/plugins.ts) | Playground only | Named local SVG preview |
 | [status](playground/src/plugins.ts) | Playground only | Status field with a badge |
 
 Access an individual detector by name or use the full preset.
@@ -72,7 +113,35 @@ import { createInspector, plugins } from '@superjson/core'
 const inspect = createInspector({ builtins: [plugins.color, plugins.palette] })
 ```
 
-### Defining a plugin
+### Share a plugin across Vue and React
+
+```ts
+import { defineViewPlugin } from '@superjson/ui'
+
+export const status = defineViewPlugin({
+  name: 'status',
+  accepts: value => typeof value === 'string',
+  detect: ({ key }) => key === 'status',
+  annotate: node => ({
+    text: node.text,
+    tone: node.text === 'Active' ? 'success' : 'neutral',
+  }),
+})
+```
+
+Pass the same array of plugins to either component. Vue accepts `:plugins="[status]"` and React accepts `plugins={[status]}`. The [playground plugin](playground/src/plugins.ts) is a working example. Both adapters re-export `defineViewPlugin`. An annotation follows the literal in a tree and supplies the cell content in a table. Its text is escaped. Return undefined to omit it. Tones are `neutral`, `success`, `warning` and `danger`. Use `inline(node)` to request compact scalar arrays.
+
+### Framework-specific components
+
+```tsx
+import { defineReactPlugin, type NodeProps } from '@superjson/react'
+
+export const status = defineReactPlugin({
+  name: 'status',
+  detect: ({ key }) => key === 'status',
+  renderer: ({ node }: NodeProps) => <strong>{node.text}</strong>,
+})
+```
 
 Each inspector has its own registry. Use `definePlugin` from `@superjson/core` for recognition and formatting. Use `defineVuePlugin` from `@superjson/vue` to bundle the same hooks with components. Plain plugin objects still work.
 
@@ -104,7 +173,7 @@ const status = defineVuePlugin({
 
 Use `createPluginRegistry(options)` for standalone `get(name)` and `resolve(context)` calls. An inspector exposes `getPlugin(name)`. The selected name is available as `node.pluginName`, while `node.kind` falls back to the JSON type.
 
-### Vue views
+### Native views
 
 | Hook | Behavior |
 | --- | --- |
@@ -117,10 +186,38 @@ Components other than icons and `valueView` receive `{ node }`. Use the exported
 
 ## Verification
 
-Run `pnpm build` first to generate both package exports and declarations. Then run `pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build:play`.
+Build all four packages before running the SSR and plugin tests. Browser tests use Playwright Core on a temporary localhost port. Set `CHROME` to an existing Chromium executable or install the matching browser with `pnpm exec playwright-core install chromium`.
+
+```sh
+pnpm build
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm build:play
+pnpm test:browser
+```
+
+Use `TEST_DEV=1 pnpm test:browser` to test the development server. Keep `@ui-sdk/core` external in all package builds so the primitive and the adapters share one runtime store.
 
 ## Display options
 
 `showLineNumbers` defaults to false. It numbers visible JSON lines, skipping wrapped continuations and preview panels. Folding a node renumbers the following lines.
 
 `tableMaxHeight` sets the table viewport height limit in pixels, including its sticky header. The default is 360 and the minimum is 80. The table mounts only the visible range plus overscan. Rows are 40px high. Keep custom table cells on one line.
+
+`expandDepth` controls the initial open depth. Level zero is the root. Without a value, the root, first-level objects and compact lists open automatically. Each expanded branch starts with up to 30 children and loads 30 more per click.
+
+### Shared styles
+
+Scope CSS custom properties to an ancestor of the viewer. Both adapters use these defaults.
+
+```css
+.inspector {
+  --sj-accent: #674ae8;
+  --sj-surface: #fff;
+  --sj-foreground: #44495e;
+  --sj-key: #364aad;
+  --sj-string: #097454;
+  --sj-number: #b35412;
+}
+```

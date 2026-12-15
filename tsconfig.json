@@ -12,8 +12,7 @@
     "resolveJsonModule": true,
     "types": [
       "node",
-      "vite/client",
-      "unplugin-icons/types/vue"
+      "vite/client"
     ],
     "strict": true,
     "noUnusedLocals": true,
@@ -22,7 +21,8 @@
     "esModuleInterop": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "react-jsx"
   },
   "include": [
     "packages/*/src",

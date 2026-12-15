@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SuperJson · Sekiso</title>
+<main>
+<header>SUPERJSON　/　SEKISO</header>
+<h1>一份视图，两种渲染</h1>
+<p>编辑 JSON，实时对比两个框架的输出。点击三角形可分别展开调色板和嵌套数据。</p>
+<section><h2>JSON <output aria-live="polite"></output><button>重置示例</button></h2>
+<textarea aria-label="JSON" spellcheck="false">{
+  "accent": "#6554D9",
+  "tags": ["Design", "UI", "TypeScript"],
+  "palette": ["#342D68", "#6554D9", "#A79EF2", "#FFC999", "#FF8659"],
+  "profile": { "name": "Chris", "active": true }
+}</textarea></section>
+<article>
+<section><h2>Vue 3</h2><div id="vue"></div></section>
+<section><h2>React 19</h2><div id="react"></div></section>
+</article>
+</main>
+<script type="module" src="./main.ts"></script>
+</html>

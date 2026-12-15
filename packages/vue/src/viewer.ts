@@ -1,4 +1,5 @@
 import type { JsonNode, Options } from '@superjson/core'
+import type { IconMap } from '@superjson/ui'
 import type { Component, InjectionKey } from 'vue'
 import type { VuePlugin } from './plugins'
 import { inject } from 'vue'
@@ -6,6 +7,7 @@ import { inject } from 'vue'
 export interface ViewerProps extends Options {
   plugins?: readonly VuePlugin[]
   builtins?: readonly VuePlugin[]
+  icon?: IconMap
   data: unknown
   renderers?: Record<string, Component>
   iframeOrigins?: string[]

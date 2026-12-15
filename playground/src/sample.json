@@ -1,6 +1,7 @@
 {
   "workspace": {
     "name": "Horizon Studio",
+    "icon": "palette",
     "themeColor": "#7454F8",
     "website": "/preview.html",
     "cover": "/cover.svg",

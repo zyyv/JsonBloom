@@ -1,0 +1,7 @@
+.viewport{max-height:360px;overflow:auto;overflow-anchor:none;overscroll-behavior:contain}
+.viewport table{border-spacing:0;table-layout:fixed;width:100%;text-align:left;white-space:nowrap;font-size:13px}
+.viewport td,.viewport th{padding:0}
+.viewport td div,.viewport th{height:40px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;line-height:40px;box-shadow:inset 0 -1px #eeeef4}
+.viewport th{position:sticky;top:0;z-index:1;background:#fafafd;color:#686c82}
+.viewport [data-slot=grid-spacer]{height:var(--gap)}
+.viewport tr:hover{background:#faf9ff}

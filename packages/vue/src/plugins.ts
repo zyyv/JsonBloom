@@ -1,14 +1,14 @@
-import type { BuiltinName, JsonNode, Plugin } from '@superjson/core'
+import type { BuiltinName, JsonNode } from '@superjson/core'
+import type { ViewPlugin } from '@superjson/ui'
 import type { Component } from 'vue'
 import { builtins } from '@superjson/core'
+import { icons, resolveIcon } from '@superjson/ui'
 import { h } from 'vue'
-import ChartIcon from '~icons/hugeicons/chart-no-axes-combined'
-import Mail from '~icons/hugeicons/mail-01'
-import PaletteIcon from '~icons/hugeicons/palette'
-import TableIcon from '~icons/hugeicons/table'
 import LinkValue from './LinkValue.vue'
 import PalettePanel from './PalettePanel.vue'
 import SeriesChart from './SeriesChart.vue'
+import SvgIcon from './SvgIcon.vue'
+import { useViewer } from './viewer'
 import VirtualTable from './VirtualTable.vue'
 
 export interface NodeProps {
@@ -17,18 +17,27 @@ export interface NodeProps {
 export interface ValueProps extends NodeProps {
   text: string
 }
-interface Views {
+interface Views extends Pick<ViewPlugin<string | Component>, 'icon'> {
   renderer?: Component<NodeProps>
   valueView?: Component<ValueProps>
   panel?: Component<NodeProps>
-  icon?: Component
   inline?: (node: JsonNode) => boolean
   itemView?: Component<NodeProps>
 }
-export interface VuePlugin extends Plugin, Views {}
+export interface VuePlugin extends ViewPlugin<string | Component>, Views {}
 
 export function defineVuePlugin<const T extends VuePlugin>(plugin: T): T {
   return plugin
+}
+
+export function EmailValue({ node, text }: ValueProps) {
+  const path = resolveIcon(useViewer().props.icon, 'email')
+  return h('a', { href: `mailto:${encodeURIComponent(node.text)}` }, [
+    path
+      ? h(SvgIcon, { path })
+      : null,
+    text,
+  ])
 }
 
 const compact = (node: JsonNode) => node.count <= 12
@@ -47,10 +56,7 @@ const views: Record<BuiltinName, Views> = {
     valueView: ({ node, text }: ValueProps) => h(LinkValue, { node, text, image: true }),
   },
   email: {
-    valueView: ({ node, text }: ValueProps) => h('a', { href: `mailto:${encodeURIComponent(node.text)}` }, [
-      h(Mail, { 'width': 14, 'height': 14, 'aria-hidden': true }),
-      text,
-    ]),
+    valueView: EmailValue,
   },
   timestamp: {
     renderer: ({ node }: NodeProps) => h('span', { class: 'sj-hint' }, node.text),
@@ -59,11 +65,11 @@ const views: Record<BuiltinName, Views> = {
     inline: compact,
     itemView: ({ node }: NodeProps) => h('span', { class: 'sj-tag' }, JSON.stringify(node.value)),
   },
-  palette: { inline: compact, panel: PalettePanel, icon: PaletteIcon },
-  table: { panel: VirtualTable, icon: TableIcon },
+  palette: { inline: compact, panel: PalettePanel, icon: icons.palette },
+  table: { panel: VirtualTable, icon: icons.table },
   chart: {
     panel: ({ node }: NodeProps) => h(SeriesChart, { values: node.value as number[] }),
-    icon: ChartIcon,
+    icon: icons.chart,
   },
 }
 

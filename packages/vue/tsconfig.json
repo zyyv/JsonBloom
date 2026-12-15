@@ -4,7 +4,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "emitDeclarationOnly": true,
-    "types": ["vite/client", "unplugin-icons/types/vue"],
+    "types": ["vite/client"],
     "lib": [
       "ES2023",
       "DOM",

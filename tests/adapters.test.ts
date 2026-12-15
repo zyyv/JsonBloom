@@ -1,0 +1,124 @@
+import type { NodeProps } from '@superjson/react'
+import { strict as assert } from 'node:assert'
+import { it } from 'node:test'
+import { defineReactPlugin, SuperJson as ReactJson } from '@superjson/react'
+import { defineViewPlugin } from '@superjson/ui'
+import { SuperJson as VueJson } from '@superjson/vue'
+import { createElement } from 'react'
+import { renderToString as reactHtml } from 'react-dom/server'
+import { createSSRApp, h } from 'vue'
+import { renderToString as vueHtml } from 'vue/server-renderer'
+
+it('shares annotated values, escaped literals and rules across SSR adapters', async () => {
+  const status = defineViewPlugin({
+    name: 'status',
+    detect: ({ key }) => key === 'state',
+    annotate: node => ({ text: node.text, tone: 'success' }),
+  })
+  const props = {
+    plugins: [status],
+    data: {
+      state: '<script>',
+      skip: '#abc',
+      tags: ['red', 'blue'],
+      colors: ['#000', '#fff'],
+      link: 'https://example.org',
+    },
+    rules: { skip: false as const },
+  }
+  for (const html of [
+    reactHtml(createElement(ReactJson, props)),
+    await vueHtml(createSSRApp({
+      render: () => h(VueJson, props),
+    })),
+  ]) {
+    assert.match(html, /data-tone="success"/)
+    assert.match(html, /&lt;script&gt;/)
+    assert.doesNotMatch(html, /<script>|<iframe|<img/)
+    assert.equal(html.match(/class="sj-swatch"/g)?.length, 2)
+    assert.equal(html.match(/class="sj-tag"/g)?.length, 2)
+    assert.match(html, /href="https:\/\/example.org"/)
+  }
+})
+it('uses React components for native hooks and explicit overrides', () => {
+  const plugin = defineReactPlugin({
+    name: 'url',
+    detect: () => true,
+    renderer: ({ node }: NodeProps) => createElement('b', null, node.text),
+  })
+  const props = {
+    data: 'javascript:alert(1)',
+    plugins: [plugin],
+  }
+  const html = reactHtml(createElement(ReactJson, props))
+  assert.doesNotMatch(html, /href=/)
+  assert.match(html, /<b>javascript:alert\(1\)<\/b>/)
+  const override = reactHtml(createElement(ReactJson, {
+    ...props,
+    renderers: {
+      url: () => createElement('em', null, 'override'),
+    },
+  }))
+  assert.match(override, /<em>override<\/em>/)
+  assert.doesNotMatch(override, /<b>/)
+})
+it('keeps large branches lazy and instances independent', () => {
+  let calls = 0
+  const rows = Array.from({ length: 100000 }, (_, i) => ({ id: i }))
+  const plugin = defineViewPlugin({
+    name: 'observer',
+    detect: ({ key }) => {
+      if (typeof key === 'number')
+        calls++
+      return false
+    },
+  })
+  const html = reactHtml(createElement(ReactJson, {
+    data: rows,
+    plugins: [plugin],
+  }))
+  assert.match(html, /Show more · 30 of 100000/)
+  assert.equal(calls, 30)
+  const collapsed = reactHtml(createElement(ReactJson, {
+    data: { rows },
+    plugins: [plugin],
+  }))
+  assert.match(collapsed, /100000 items/)
+  assert.doesNotMatch(collapsed, /<table/)
+  assert.equal(calls, 30)
+})
+
+it('renders local paths, instance overrides and plugin icons in both frameworks', async () => {
+  const plugin = defineViewPlugin({
+    name: 'state',
+    detect: ({ key }) => key === 'state',
+    icon: 'M1 2L3 4',
+    annotate: node => ({ text: node.text }),
+  })
+  const props = {
+    data: {
+      state: 'ready',
+      series: [1, 2],
+      email: 'a@example.org',
+      image: 'https://example.org/a.png',
+    },
+    plugins: [plugin],
+    icon: {
+      chart: 'M4 5L6 7',
+      fold: false,
+      email: false,
+      image: 'M2 3L4 5',
+    } as const,
+  }
+  for (const html of [
+    reactHtml(createElement(ReactJson, props)),
+    await vueHtml(createSSRApp({
+      render: () => h(VueJson, props),
+    })),
+  ]) {
+    assert.equal(html.match(/<svg\b/g)?.length, 3)
+    assert.match(html, /d="M1 2L3 4"/)
+    assert.match(html, /d="M4 5L6 7"/)
+    assert.match(html, /d="M2 3L4 5"/)
+  }
+})

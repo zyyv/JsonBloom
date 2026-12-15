@@ -1,13 +1,22 @@
-import type { NodeProps } from '@superjson/vue'
-import { defineVuePlugin } from '@superjson/vue'
-import { h } from 'vue'
+import { defineViewPlugin, icons } from '@superjson/ui'
 
 export const plugins = [
-  defineVuePlugin({
+  defineViewPlugin({
+    name: 'icon',
+    detect: ({ key, value }) => key === 'icon' && typeof value === 'string' && Object.hasOwn(icons, value),
+    annotate: ({ text }) => ({ text: '', icon: icons[text as keyof typeof icons] }),
+  }),
+  defineViewPlugin({
     name: 'status',
-    detect: ({ key }) => key === 'status',
-    renderer: ({ node }: NodeProps) => h('span', {
-      class: ['status', node.text],
-    }, node.text),
+    icon: 'M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z',
+    detect: ({ key, type }) => key === 'status' && type === 'string',
+    annotate: ({ text }) => ({
+      text,
+      tone: text === 'Active'
+        ? 'success'
+        : text === 'Pending'
+          ? 'warning'
+          : 'neutral',
+    }),
   }),
 ]

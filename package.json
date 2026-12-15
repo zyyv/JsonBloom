@@ -11,11 +11,11 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "build:play": "vite build",
     "lint": "eslint packages/*/src playground/src tests",
-    "lint:fix": "eslint packages/*/src playground/src tests --fix"
+    "lint:fix": "eslint packages/*/src playground/src tests --fix",
+    "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
-    "@iconify-json/hugeicons": "catalog:build",
     "@superjson/core": "workspace:*",
     "@superjson/vue": "workspace:*",
     "@types/node": "catalog:types",
@@ -23,9 +23,15 @@
     "eslint": "catalog:lint",
     "tsx": "catalog:build",
     "typescript": "catalog:types",
-    "unplugin-icons": "catalog:build",
     "vite": "catalog:build",
     "vue": "catalog:runtime",
-    "vue-tsc": "catalog:types"
+    "vue-tsc": "catalog:types",
+    "@superjson/ui": "workspace:*",
+    "@superjson/react": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright-core": "^1.65.1"
   }
 }

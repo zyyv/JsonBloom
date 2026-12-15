@@ -53,7 +53,7 @@ button {
   border-radius: 7px;
   gap: 7px;
 }
-.copy,.switch {
+.switch {
   margin-left: auto;
 }
 .copy {
@@ -91,34 +91,8 @@ h1 svg {
   box-shadow: 0 1px 4px #18114218;
   color: #593ecd;
 }
-.status {
-  line-height: 1.4;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 20px;
-  padding: 3px 9px;
-  background: #eef0f5;
-  color: #676b80;
-  font-size: 12px;
-  font-weight: 550;
-}
-.status::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.Active {
-  color: #087d57;
-  background: #e2f8ef;
-}
-.Pending {
-  color: #a66108;
-  background: #fff2d6;
-}
-main>pre {
+main textarea {
+  display:block;box-sizing:border-box;width:100%;height:65vh;font:14px monospace;resize:vertical;
   background: white;
   border-radius: 12px;
   overflow: auto;
@@ -154,12 +128,15 @@ main>pre {
     font-size: 17px;
   }
 }
-main > .sj {
+main > .sj,.react-host > .sj {
   border: 1px solid #e1e2ea;
   border-radius: 12px;
 }
-.sj-line > .status { margin-left: 9px }
+button:disabled {opacity:.5;cursor:not-allowed}
+[role=alert]{color:#a02841}
 @media(max-width:600px){
-  main > .sj { font-size: 12px; padding: 12px 8px 12px 26px }
+  main > .sj,.react-host > .sj { font-size: 12px; padding: 12px 8px 12px 26px }
   .switch svg { display: none }
 }
+
+@media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:10px 0}nav .switch{margin-left:0}.toolbar .switch{margin-left:auto}}
