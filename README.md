@@ -2,6 +2,10 @@
 
 JsonBloom keeps JSON syntax visible, with inline color swatches, tag badges and hover previews. Expand arrays as JSON or open an optional chart, palette or table beside the source.
 
+[Website](https://json.zyyv.dev/) · [Open the playground](https://json.zyyv.dev/play)
+
+Cloudflare Pages builds the `jsonbloom` project on every push to `main`. It runs `pnpm run build:play` from the repository root and publishes `playground/dist` after a successful build.
+
 ## Run locally
 
 Use Node 26 and pnpm 12.29.0 (pinned in `package.json`).
