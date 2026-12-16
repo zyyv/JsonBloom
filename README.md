@@ -70,7 +70,7 @@ Pass parsed JSON. Replace the data object when editing it. The viewer keeps fold
 
 ## SVG icons
 
-The Vue and React viewers use local SVG paths with a 24 × 24 viewBox and currentColor strokes. The optional `icon` prop accepts a partial map for `fold`, `chart`, `table`, `palette`, `email` and `image`. A string supplies the SVG path's `d` value. Set an entry to `false` to hide its icon. Omitted entries keep their defaults.
+The Vue and React viewers use local SVG paths with a 24 × 24 viewBox and currentColor strokes. The optional `icon` prop accepts a partial map for `fold`, `chart`, `table`, `palette`, `email`, `phone`, `link` and `image`. A string supplies the SVG path's `d` value. Set an entry to `false` to hide its icon. Omitted entries keep their defaults.
 
 ```vue
 <SuperJson :data="data" :icon="{ chart: 'M3 19L10 9L15 14L21 4', email: false }" />
@@ -80,7 +80,7 @@ The Vue and React viewers use local SVG paths with a 24 × 24 viewBox and curren
 <SuperJson data={data} icon={{ chart: 'M3 19L10 9L15 14L21 4', email: false }} />
 ```
 
-Built-in SVGs live in [icons](packages/ui/src/icons). Code blocks show the original source first. A floating button switches between Format and Origin. The first Format click loads Prettier and the required parser plugins on demand. Copy writes the visible version to the clipboard and shows a checkmark on success.
+Built-in SVGs live in [icons](packages/ui/src/icons). Playground code blocks show the original source first. A floating button switches between Format and Origin. The first Format click loads Prettier and the required parser plugins on demand. Copy writes the visible version to the clipboard and shows a checkmark on success.
 
 Both adapters export `icons` and `IconMap`. A shared plugin can set `icon: icons.chart` for its annotation or panel toggle. An annotation can also provide its own `icon` per value. Native plugins still accept framework components. Use path data only, without SVG markup.
 
@@ -88,7 +88,7 @@ Try changing `"icon": "palette"` to `"icon": "table"` in the playground. Its [ex
 
 ## Inspect colors
 
-The `color` plugin shows a static swatch beside each color value. With `palette` enabled, click the swatch or focus it and press Enter to inspect the color. Escape or a click outside dismisses the popover. Choose **Palette** beside an array and select a color to compare values without changing the JSON. Long palettes load 32 entries at a time.
+The `color` plugin shows a swatch beside each color value. Click the swatch or focus it and press Enter to inspect the color. Escape or a click outside dismisses the popover. Choose **Palette** beside an array and select a color to compare values without changing the JSON. Long palettes load 32 entries at a time.
 
 The [color plugin](packages/core/src/plugins/color.ts) uses [magic-color](https://github.com/zyyv/magic-color) 2.4.0. It recognizes CSS color names, HEX with a leading #, RGB, HSL, HSB, Lab, LCH, OKLab and OKLCH strings supported by that parser. Bare hex-like identifiers are left alone. Named colors in a tags field keep the tag layout.
 
@@ -105,38 +105,37 @@ Call `createInspector(options)(data)` on parsed JSON. Use `node.children(offset,
 
 Both viewers accept an optional `focusPath` array of zero-based child positions and an `onSelectNode(node)` callback to enable the row menu button. Child positions follow `Object.keys` order for objects. The callback receives the original key-based `node.path`.
 
-Built-ins recognize code snippets, colors, HTTP(S) links and images, email, ISO timestamps, timestamp-like numeric fields, tags, palettes, numeric series and uniform flat records. Expand mixed structures recursively.
+Built-ins recognize colors, HTTP(S) links and images, email, phone numbers, ISO timestamps, timestamp-like numeric fields, tags, palettes, numeric series and uniform flat records. Expand mixed structures recursively.
 
 - `plugins` adds detectors returning a score, boolean or `{ score, meta }`. The winning metadata is available on `node.meta`. Optional `types` restricts the plugin to specific JSON types. True scores 100. User plugins run first. Built-ins run only if no user plugin matches.
 - `rules` maps dot paths to plugin IDs or false. A wildcard matches one segment. More specific paths win. Forced plugins must still pass their shape checks.
 - `renderers` maps a plugin ID to a framework component receiving a node prop. See the status badge in the playground.
-- `iframeOrigins` allows exact trusted origins for sandboxed link previews. The default list is empty. Image previews load on hover or focus. Disable the image plugin for untrusted remote images.
+- `iframeOrigins` allows exact trusted origins for sandboxed link previews. The default list is empty. Image previews load on hover or focus. Disable the `url` plugin for untrusted remote images.
 
 ## Plugins
 
-The [Core catalog](packages/core/src/plugins/index.ts) lists ten built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers two additional user plugins.
+The [Core catalog](packages/core/src/plugins/index.ts) lists six built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers three additional user plugins.
 
 | Plugin | Source | Recognizes and displays |
 | --- | --- | --- |
-| [color](packages/core/src/plugins/color.ts) | Built-in | Inline color swatch |
-| [image](packages/core/src/plugins/image.ts) | Built-in | HTTP(S) image URL with a hover preview |
-| [url](packages/core/src/plugins/url.ts) | Built-in | HTTP(S) link with an optional trusted preview |
-| [email](packages/core/src/plugins/email.ts) | Built-in | Email address as a mail link |
-| [code](packages/core/src/plugins/code.ts) | Built-in | Escaped `<pre><code>` with Flourite-assisted detection and optional Prettier formatting for JavaScript, TypeScript, JSON, HTML, CSS, Markdown and YAML. Other detected languages and snippets over 100,000 characters remain copyable as source |
+| [color](packages/core/src/plugins/color.ts) | Built-in | Interactive swatches and a selectable palette for color arrays |
+| [url](packages/core/src/plugins/url.ts) | Built-in | HTTP(S) links with optional trusted previews, images with hover previews, `mailto:` email links and `tel:` phone links |
 | [timestamp](packages/core/src/plugins/timestamp.ts) | Built-in | ISO date-time or timestamp field with a UTC hint |
 | [tags](packages/core/src/plugins/tags.ts) | Built-in | String arrays in tag-like fields with inline badges for short lists |
-| [palette](packages/core/src/plugins/palette.ts) | Built-in | Interactive swatches and a selectable palette for color arrays |
 | [chart](packages/core/src/plugins/chart.ts) | Built-in | Two or more finite numbers as a line chart |
 | [table](packages/core/src/plugins/table.ts) | Built-in | Flat records with matching keys as a virtualized table |
+| [code](playground/src/code/detect.ts) | Playground only | Flourite-assisted detection, Shiki highlighting and optional Prettier formatting. Snippets over 100,000 characters remain copyable as plain text. |
 | [icon](playground/src/plugins.ts) | Playground only | Named local SVG preview |
 | [status](playground/src/plugins.ts) | Playground only | Status field with a badge |
 
-Access an individual detector by ID or use the full preset.
+The `url` plugin recognizes `tel:` links and international numbers starting with `+` in any field. It also recognizes local numbers in `phone`, `mobile`, `tel`, `telephone` and `cell` fields, including variants like `phoneNumber` and `mobile_number`. Numbers must have 7–15 digits. Use strings to preserve leading zeros. The viewer keeps the original text and removes formatting from the dial link.
+
+Use `plugins.color()` for both single colors and palettes, and `plugins.url()` for links, images, email addresses and phone numbers. In configuration and rules, replace `palette` with `color` and replace both `image` and `email` with `url`. The display kinds (`node.kind`) remain `palette`, `image` and `email` for renderer overrides.
 
 ```ts
 import { createInspector, plugins } from '@superjson/core'
 
-const inspect = createInspector({ builtins: [plugins.color(), plugins.palette()] })
+const inspect = createInspector({ builtins: [plugins.color(), plugins.url()] })
 ```
 
 ### Disable and replace built-ins
@@ -155,13 +154,13 @@ const timestamp = definePlugin({
 const inspect = createInspector({
   plugins: [
     plugins.color(),
-    plugins.image({ disabled: true }),
+    plugins.url({ disabled: true }),
     timestamp(),
   ],
 })
 ```
 
-Call each factory when building the array. All factories accept `{ disabled: boolean }`. The shorthand `{ id: 'image', disabled: true }` also works. Listing a built-in in `plugins` keeps it below user plugins and leaves the rest of the default preset enabled. Use `builtins: []` to start with an empty preset.
+Call each factory when building the array. All factories accept `{ disabled: boolean }`. The shorthand `{ id: 'url', disabled: true }` also works. Listing a built-in in `plugins` keeps it below user plugins and leaves the rest of the default preset enabled. Use `builtins: []` to start with an empty preset.
 
 ### Share a plugin across Vue and React
 

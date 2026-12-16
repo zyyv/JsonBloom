@@ -3,7 +3,7 @@ import type { Model, Preview, ViewerOptions, ViewInput, ViewPlugin } from '@supe
 import type { ComponentType, SyntheticEvent } from 'react'
 import { Sekiso, View } from '@sekiso/react'
 import { definePlugin } from '@superjson/core'
-import { createModel, createPreview, createViewerApp, resolveIcon, tableOffset, viewer } from '@superjson/ui'
+import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, tableOffset, viewer } from '@superjson/ui'
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Chart } from './chart'
@@ -34,11 +34,6 @@ interface Context {
   preview: ReturnType<typeof createPreview>
 }
 const Viewer = createContext<Context | null>(null)
-function Snippet({ node }: NodeProps) {
-  const { model } = useContext(Viewer)!
-  const [, refresh] = useReducer((n: number) => n + 1, 0)
-  return <View of={viewer} input={{ model, refresh, snippet: node }} />
-}
 function Table({ node }: NodeProps) {
   const { model, refresh } = useContext(Viewer)!
   const [top, setTop] = useState(0)
@@ -63,14 +58,14 @@ function Icon({ icon: Svg }: { icon: string | ComponentType }) {
 }
 function Link({ node, text, kind }: ValueProps & { kind: string }) {
   const { preview, model } = useContext(Viewer)!
-  const path = kind === 'image' || kind === 'email'
-    ? resolveIcon(model.props.icon, kind)
-    : false
+  const path = resolveIcon(model.props.icon, kind === 'image' || kind === 'email' || kind === 'phone'
+    ? kind
+    : 'link')
   const glyph = path && <Icon icon={path} />
   useEffect(() => preview.hide, [preview])
-  if (kind === 'email') {
+  if (kind === 'email' || kind === 'phone') {
     return (
-      <a href={`mailto:${encodeURIComponent(node.text)}`}>
+      <a href={contactHref(kind, node.text)}>
         {glyph}
         {text}
       </a>
@@ -129,7 +124,6 @@ const outlets = {
   icon: Icon,
   button: Button,
   table: Table,
-  snippet: Snippet,
   native: Native,
   chart: Chart,
   link: Link,

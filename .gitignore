@@ -7,3 +7,8 @@ dist/
 
 .pnpm-store/
 .claude/settings.local.json
+.agent
+.agents
+.claude
+.cursor
+.gemini

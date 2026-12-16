@@ -1,6 +1,8 @@
 import type { JsonNode, Options, Plugin, PluginEntry } from '@superjson/core'
 import type { IconMap } from './icons'
-import { builtins, createInspector, definePlugin, plugins } from '@superjson/core'
+import { builtins, createInspector, definePlugin } from '@superjson/core'
+
+const builtinPlugins = new Set<Plugin>(builtins)
 
 export interface Annotation {
   icon?: string
@@ -37,9 +39,6 @@ export interface BranchState {
   expanded?: boolean
   preview?: boolean
   limit?: number
-  formatted?: string
-  formatStatus?: 'pending' | 'failed' | 'visible'
-  copy?: { status: 'pending' | 'copied' | 'failed' }
 }
 
 export function createModel(props: ViewerOptions & { renderers?: Record<string, unknown> }) {
@@ -59,12 +58,13 @@ export function createModel(props: ViewerOptions & { renderers?: Record<string, 
   // Identity matters: a same-ID user replacement must never inherit trusted link behavior.
   function builtin(node: JsonNode) {
     const current = plugin(node)
-    return current && builtins.find(p => p === current)?.id
+    return current && builtinPlugins.has(current)
+      ? node.kind
+      : undefined
   }
   return {
     root,
     states,
-    paletteEnabled: inspect.getPlugin('palette') === plugins.palette(),
     plugin,
     renderer,
     builtin,
@@ -75,9 +75,14 @@ export type Model = ReturnType<typeof createModel>
 export interface ViewInput {
   model: Model
   refresh: () => void
-  snippet?: JsonNode
   table?: { node: JsonNode, top: number, height: number }
 }
+export function contactHref(kind: 'email' | 'phone', text: string) {
+  return kind === 'phone'
+    ? `tel:${text.replace(/[^+\d]/g, '')}`
+    : `mailto:${encodeURIComponent(text)}`
+}
+
 export interface Preview {
   node: JsonNode
   image: boolean

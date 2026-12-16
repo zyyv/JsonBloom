@@ -18,7 +18,6 @@ it('shares annotated values, escaped literals and rules across SSR adapters', as
   const props = {
     plugins: [
       status(),
-      { id: 'email', disabled: true },
     ],
     data: {
       state: '<script>',
@@ -28,7 +27,7 @@ it('shares annotated values, escaped literals and rules across SSR adapters', as
       colors: ['#000', '#fff'],
       link: 'https://example.org',
     },
-    rules: { skip: false as const },
+    rules: { skip: false as const, email: false as const },
   }
   for (const html of [
     reactHtml(createElement(ReactJson, props)),
@@ -110,7 +109,9 @@ it('renders local paths, instance overrides and plugin icons in both frameworks'
       state: 'ready',
       series: [1, 2],
       email: 'a@example.org',
+      phone: '+1 (202) 555-0142',
       image: 'https://example.org/a.png',
+      website: 'https://example.org/',
     },
     plugins: [
       plugin(),
@@ -120,6 +121,8 @@ it('renders local paths, instance overrides and plugin icons in both frameworks'
       fold: false,
       email: false,
       image: 'M2 3L4 5',
+      link: 'M3 4L5 6',
+      phone: 'M4 5L6 8',
     } as const,
   }
   for (const html of [
@@ -128,10 +131,15 @@ it('renders local paths, instance overrides and plugin icons in both frameworks'
       render: () => h(VueJson, props),
     })),
   ]) {
-    assert.equal(html.match(/<svg\b/g)?.length, 3)
+    assert.equal(html.match(/<svg\b/g)?.length, 5)
     assert.match(html, /d="M1 2L3 4"/)
     assert.match(html, /d="M4 5L6 7"/)
     assert.match(html, /d="M2 3L4 5"/)
+    assert.match(html, /d="M3 4L5 6"/)
+    assert.match(html, /d="M4 5L6 8"/)
+    assert.match(html, /href="tel:\+12025550142"/)
+    assert.ok(html.includes('+1 (202) 555-0142'))
+    assert.match(html, /href="mailto:a%40example.org"/)
   }
 })
 

@@ -16,6 +16,7 @@ export type Plugin = ({ id: string, name?: string } | { id?: undefined, name: st
   types?: readonly Context['type'][]
   detect: (ctx: Context) => number | boolean | DetectionResult
   accepts?: (value: unknown) => boolean
+  kind?: (ctx: Context) => string
   format?: (ctx: Context) => string
 }
 export function pluginId(plugin: Plugin) {

@@ -117,13 +117,42 @@ it('keeps table windows bounded with a constant scroll height', () => {
   })
 })
 
+it('recognizes phone links without turning arbitrary IDs into dial links', () => {
+  const values = inspect({
+    phone: '010-12345678',
+    mobileNumber: 13800138000,
+    contact: 'tel:+1-202-555-0142',
+    international: '+1 (202) 555-0142',
+    id: '13800138000',
+    order: 13800138000,
+    tel: 'tel:1234567?foo',
+    telephone: '123',
+    mobile: 1234567.8,
+  }).children()
+  assert.deepEqual(values.map(n => n.kind), [
+    'phone',
+    'phone',
+    'phone',
+    'phone',
+    'string',
+    'number',
+    'string',
+    'string',
+    'number',
+  ])
+  assert.equal(values[0].pluginId, 'url')
+  assert.equal(createInspector({
+    rules: { phone: 'url' },
+  })({ phone: 'tel:javascript:1234567' }).children()[0].kind, 'string')
+})
+
 it('distinguishes URLs from emails and rejects malformed Unicode even under rules', () => {
   assert.equal(inspect('https://example.com/@user/avatar.jpg').kind, 'image')
   assert.equal(inspect('https://example.com/?email=a@b.com').kind, 'url')
   assert.equal(inspect('first+last@a.b.org').kind, 'email')
   assert.equal(inspect('hello\uD800@example.org').kind, 'string')
   assert.equal(createInspector({
-    rules: { email: 'email' },
+    rules: { email: 'url' },
   })({ email: 'x\uDC00@y.net' }).children()[0].kind, 'string')
 })
 
@@ -159,5 +188,4 @@ it('reuses overlapping ranges, limits cached nodes and isolates inspections', ()
   assert.notEqual(inspect(values).children(0, 1)[0], first[0])
   root.children(15)
   assert.notEqual(root.children(0, 1)[0], first[0])
-  assert.equal(inspect('const answer = 42').meta?.language, 'JavaScript')
 })

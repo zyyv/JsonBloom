@@ -1,6 +1,3 @@
-import type { JsonNode } from '@superjson/core'
-import { codeLanguage } from '@superjson/core'
-
 const parsers = {
   JavaScript: 'babel',
   TypeScript: 'typescript',
@@ -11,12 +8,9 @@ const parsers = {
   YAML: 'yaml',
 } as const
 
-export function codeParser(node: JsonNode) {
-  if (node.text.length > 100_000)
+export function codeParser(source: string, language?: string) {
+  if (source.length > 100_000)
     return
-  const language = typeof node.meta?.language === 'string'
-    ? node.meta.language
-    : codeLanguage(node)
   if (language && Object.hasOwn(parsers, language))
     return parsers[language as keyof typeof parsers]
 }

@@ -5,7 +5,6 @@ import type { JsonNode } from '@superjson/core'
 import type { Model } from './model'
 import type { Parts } from './view'
 import { Outlet } from '@sekiso/core/view'
-import { colorPaint } from '@superjson/core'
 
 export function createScalar(model: Model, s: Parts) {
   function extra(node: JsonNode) {
@@ -40,21 +39,10 @@ export function createScalar(model: Model, s: Parts) {
     function content() {
       if (component)
         return <Outlet name="native" component={component} node={node} text={text} />
-      if (kind === 'image' || kind === 'url' || kind === 'email')
+      if (kind === 'image' || kind === 'url' || kind === 'email' || kind === 'phone')
         return <Outlet name="link" node={node} text={text} kind={kind} />
-      if (kind === 'color') {
-        if (model.paletteEnabled)
-          return <Outlet name="color" node={node} text={text} />
-        return (
-          <s.String>
-            <s.Swatch vars={{
-              paint: colorPaint(node.text),
-            }}
-            />
-            {text}
-          </s.String>
-        )
-      }
+      if (kind === 'color')
+        return <Outlet name="color" node={node} text={text} />
       if (node.type === 'number')
         return <s.Number>{text}</s.Number>
       if (node.type === 'boolean')

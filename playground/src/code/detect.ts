@@ -1,4 +1,4 @@
-import type { Context, Plugin } from '../registry.js'
+import type { Context, Plugin } from '@superjson/core'
 import flourite from 'flourite'
 
 export function codeLanguage({ key, value }: Pick<Context, 'key' | 'value'>) {

@@ -54,8 +54,20 @@ export function describeColor(source: string) {
 
 export const color = {
   id: 'color',
-  types: ['string'],
+  types: ['string', 'array'],
   name: 'color',
-  accepts: isColor,
-  detect: () => 100,
+  accepts: value => Array.isArray(value)
+    ? value.length > 0 && value.every(isColor)
+    : isColor(value),
+  kind: ({ type }) => type === 'array'
+    ? 'palette'
+    : 'color',
+  detect: ({ value }) => {
+    if (!Array.isArray(value))
+      return 100
+    // Keep tag-like lists of names such as tags: ['red', 'blue'] as tags.
+    return value.every(v => /^[a-z]+$/i.test(v.trim()))
+      ? 80
+      : 90
+  },
 } as const satisfies Plugin

@@ -43,7 +43,8 @@ async function test() {
     const errors = []
     const formatterChunks = new Set()
     page.on('request', (request) => {
-      const match = request.url().match(/\/assets\/(standalone|babel|estree|typescript|postcss|html|markdown|yaml)-/)
+      // Shiki grammars also emit chunks named html, typescript, markdown and yaml.
+      const match = request.url().match(/\/assets\/(standalone|babel|estree|postcss)-/)
       if (match)
         formatterChunks.add(match[1])
     })
@@ -74,6 +75,7 @@ async function test() {
         url: new URL('/preview.html', page.url()).href,
         unsafe: 'javascript:alert(1)',
         email: 'a@example.org',
+        phone: 'tel:+1-202-555-0142',
         createdAt: 1735689600000,
       },
       palette: ['#abc', 'rgb(255 0 0 / 50%)', 'oklch(62% 0.18 270)'],
@@ -119,6 +121,19 @@ async function test() {
       await page.locator('.sj-badge').first().waitFor()
       await checkBadge(page.locator('.sj-badge[data-tone=success]').first())
       const code = page.locator('pre.sj-pre code')
+      const enabled = page.getByRole('checkbox', { name: 'code', exact: true })
+      await enabled.uncheck()
+      await code.waitFor({ state: 'detached' })
+      await enabled.check()
+      const keyword = code.locator('span[style*="light-dark"]').first()
+      await keyword.waitFor()
+      const tokenColor = () => keyword.evaluate(el => getComputedStyle(el).color)
+      assert.equal(await tokenColor(), 'rgb(171, 89, 89)')
+      await button('Switch to dark mode').click()
+      await page.locator('.sj[data-theme=dark]').waitFor()
+      assert.equal(await tokenColor(), 'rgb(203, 118, 118)')
+      await button('Switch to light mode').click()
+      await page.locator('.sj[data-theme=light]').waitFor()
       assert.equal(await code.textContent(), data.workspace.code)
       assert.equal(await page.locator('.sj-toolbar').count(), 0)
       assert.equal(await page.locator('.sj-actions button svg').count(), 2)
@@ -126,6 +141,7 @@ async function test() {
         assert.equal(formatterChunks.size, 0)
       await button('Format').click()
       await button('Origin').waitFor()
+      await code.locator('span[style*="light-dark"]').first().waitFor()
       if (!process.env.TEST_DEV)
         assert.deepEqual([...formatterChunks].sort(), ['babel', 'estree', 'standalone'])
       assert.match(await code.textContent(), /\n {2}return a \+ b;/)
@@ -135,6 +151,7 @@ async function test() {
       assert.equal(await page.evaluate(() => window.lastCopy), await code.textContent())
       await button('Origin').click()
       await button('Format').waitFor()
+      await code.locator('span[style*="light-dark"]').first().waitFor()
       assert.equal(await code.textContent(), data.workspace.code)
       await button('Copy').click()
       await button('Copied').waitFor()
@@ -144,11 +161,12 @@ async function test() {
       assert.match(await code.textContent(), /\n {2}return a \+ b;/)
       assert.equal(await page.locator('.sj-toggle svg path').count(), 3)
       assert.equal(await page.locator('.sj-badge svg path').count(), 2)
-      assert.equal(await page.locator('.sj a svg path').count(), 2)
+      assert.equal(await page.locator('.sj a svg path').count(), 4)
       assert.equal(await page.locator('.sj-tag').count(), 2)
       assert.equal(await page.locator('.sj-badge').first().textContent(), 'Active')
       assert.equal(await page.locator('.sj-hint').textContent(), '2025-01-01 00:00:00 UTC')
-      assert.equal(await page.locator('.sj a').count(), 3)
+      assert.equal(await page.locator('.sj a').count(), 4)
+      assert.equal(await page.locator('.sj a[href="tel:+12025550142"]').count(), 1)
       for (const [path, tag] of [
         ['cover.svg', 'img'],
         ['preview.html', 'iframe'],
@@ -158,15 +176,17 @@ async function test() {
         await page.keyboard.press('Escape')
         await page.locator('.sj-preview').waitFor({ state: 'detached' })
       }
-      const paletteToggle = page.getByRole('checkbox', { name: 'palette', exact: true })
-      await paletteToggle.uncheck()
-      const swatch = page.locator('span.sj-swatch').first()
-      await swatch.click()
-      assert.equal(await button('Inspect #674ae8').count(), 0)
-      assert.equal(await page.locator('.sj-color-popover').count(), 0)
-      assert.equal(await swatch.evaluate(el => getComputedStyle(el).outlineStyle), 'none')
-      assert.match(await swatch.evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(103, 74, 232\)/)
-      await paletteToggle.check()
+      const toggle = name => page.getByRole('checkbox', { name, exact: true })
+      assert.equal(await toggle('palette').count(), 0)
+      assert.equal(await toggle('image').count(), 0)
+      assert.equal(await toggle('email').count(), 0)
+      await toggle('url').uncheck()
+      assert.equal(await page.locator('.sj a').count(), 0)
+      await toggle('url').check()
+      await toggle('color').uncheck()
+      assert.equal(await page.locator('.sj-swatch').count(), 0)
+      assert.equal(await page.locator('.sj-toggle').filter({ hasText: 'palette' }).count(), 0)
+      await toggle('color').check()
       await button('Inspect #674ae8').click()
       const popup = page.locator('.sj-color-popover:popover-open')
       await popup.locator('[data-slot=colors-code]').first().waitFor()

@@ -1,7 +1,7 @@
 import type { NodeProps, ViewerProps } from '@superjson/vue'
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { builtins, codeLanguage, createInspector, definePlugin, plugins } from '@superjson/core'
+import { builtins, createInspector, definePlugin, plugins } from '@superjson/core'
 import { defineVuePlugin, SuperJson, vueBuiltins } from '@superjson/vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -23,6 +23,42 @@ it('lists every default detector by ID in registration order', () => {
       plugins.color(),
     ],
   })('#abc').kind, 'color')
+})
+
+it('groups color and link display kinds under their plugin IDs', () => {
+  const data = {
+    color: '#abc',
+    colors: ['red', 'blue'],
+    page: 'https://example.org/',
+    avatar: 'https://example.org/profile',
+    email: 'user@example.org',
+  }
+  const inspect = createInspector({
+    builtins: [
+      plugins.color(),
+      plugins.url(),
+    ],
+  })
+  assert.deepEqual(inspect(data).children().map(n => [n.pluginId, n.kind]), [
+    ['color', 'color'],
+    ['color', 'palette'],
+    ['url', 'url'],
+    ['url', 'image'],
+    ['url', 'email'],
+  ])
+  const disabled = createInspector({
+    plugins: [
+      plugins.color({ disabled: true }),
+      plugins.url({ disabled: true }),
+    ],
+  })
+  assert.deepEqual(disabled(data).children().map(n => n.kind), [
+    'string',
+    'array',
+    'string',
+    'string',
+    'string',
+  ])
 })
 
 it('keeps explicit built-ins below user factories and scopes switches to one inspector', async () => {
@@ -88,7 +124,7 @@ it('uses IDs for replacement, lookup, rules and disabling', () => {
   const options = {
     plugins: [
       replacement(),
-      { id: 'email', disabled: true },
+      { id: 'url', disabled: true },
       { id: 'chart', disabled: false },
     ],
     rules: { forced: 'color' },
@@ -96,7 +132,7 @@ it('uses IDs for replacement, lookup, rules and disabling', () => {
   const inspect = createInspector(options)
   assert.equal(inspect.getPlugin('color'), replacement())
   assert.equal(inspect.getPlugin('Custom color'), undefined)
-  assert.equal(inspect.getPlugin('email'), undefined)
+  assert.equal(inspect.getPlugin('url'), undefined)
   assert.equal(inspect.getPlugin('chart'), plugins.chart())
   assert.equal(inspect('#abc').kind, 'string')
   assert.equal(inspect({ forced: '#abc' }).children()[0].text, 'custom')
@@ -217,41 +253,14 @@ it('supports selective presets, inline items and lazy custom panels', async () =
   assert.doesNotMatch(html, /href=|lazy content/)
 })
 
-it('detects snippets across languages and skips plain text', () => {
-  for (const [value, expected] of [
-    ['def hello(name):\n    print(name)', 'Python'],
-    ['fn main() { println!("hello"); }', 'Rust'],
-    ['SELECT id FROM users WHERE active = 1', 'SQL'],
-    ['interface User { name: string }', 'TypeScript'],
-    ['package main\nfunc main() {}', 'Go'],
-    ['body{color:red}', 'CSS'],
-    ['Hello (world)', undefined],
-  ])
-    assert.equal(codeLanguage({ key: 'body', value }), expected)
-})
-
-it('renders raw code as escaped text and respects rules and disabled plugins', async () => {
-  const data = { code: 'function add(a,b){return a+b;}', status: '200' }
+it('leaves snippets as escaped strings without a user plugin', async () => {
   for (const builtins of [undefined, vueBuiltins]) {
-    const html = await render({ data, builtins })
-    assert.match(html, /<pre[^>]*><code[^>]*>function add\(a,b\)\{return a\+b;/)
-    for (const action of ['Format', 'Copy'])
-      assert.ok(html.includes(`aria-label="${action}"`))
+    const html = await render({
+      data: { code: 'function add(a,b){return a+b;}', body: '<script>alert(1)</script>' },
+      builtins,
+    })
+    assert.match(html, /function add/)
+    assert.match(html, /&lt;script&gt;/)
+    assert.doesNotMatch(html, /<script>|<pre|aria-label="Format"/)
   }
-  assert.doesNotMatch(await render({
-    data,
-    plugins: [
-      { id: 'code', disabled: true },
-    ],
-  }), /<pre/)
-  assert.match(await render({
-    data: { body: 'hello' },
-    rules: { body: 'code' },
-  }), /<pre/)
-  assert.doesNotMatch(await render({
-    data: { code: '200' },
-  }), /<pre/)
-  const markup = await render({ data: '<script>alert(1)</script>' })
-  assert.match(markup, /&lt;script&gt;/)
-  assert.doesNotMatch(markup, /<script>/)
 })

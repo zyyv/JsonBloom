@@ -9,8 +9,10 @@ import file from './file.svg?raw'
 import fold from './fold.svg?raw'
 import format from './format.svg?raw'
 import image from './image.svg?raw'
+import link from './link.svg?raw'
 import origin from './origin.svg?raw'
 import palette from './palette.svg?raw'
+import phone from './phone.svg?raw'
 import settings from './settings.svg?raw'
 import sparkle from './sparkle.svg?raw'
 import status from './status.svg?raw'
@@ -37,8 +39,10 @@ export const icons = {
   fold: path(fold),
   format: path(format),
   image: path(image),
+  link: path(link),
   origin: path(origin),
   palette: path(palette),
+  phone: path(phone),
   settings: path(settings),
   sparkle: path(sparkle),
   status: path(status),

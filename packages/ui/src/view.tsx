@@ -10,14 +10,10 @@ import { defineView, input, Outlet } from '@sekiso/core/view'
 import { definePrimitive } from '@ui-sdk/core'
 import { resolveIcon } from './icons'
 import { createScalar } from './scalar'
-import { renderSnippet } from './snippet'
 import { renderTable } from './table'
 
 export function createViewerApp() {
   const slots = Object.fromEntries([
-    'snippet',
-    'actions',
-    'pre',
     'branch',
     'line',
     'key',
@@ -26,7 +22,6 @@ export function createViewerApp() {
     'hint',
     'tag',
     'panel',
-    'swatch',
     'string',
     'number',
     'boolean',
@@ -71,10 +66,6 @@ const primitive = definePrimitive({
 })
 const parts = {
   root: 'div',
-  snippet: 'div',
-  actions: 'div',
-  pre: 'pre',
-  code: 'code',
   branch: 'div',
   line: 'div',
   key: 'span',
@@ -83,7 +74,6 @@ const parts = {
   hint: 'span',
   tag: 'span',
   panel: 'div',
-  swatch: 'span',
   string: 'span',
   number: 'span',
   boolean: 'span',
@@ -103,11 +93,9 @@ export type Parts = Parameters<Parameters<typeof defineView<typeof primitive, ty
 export const viewer = defineView(primitive, {
   input: input<ViewInput>(),
   parts,
-}, ({ input: { model, refresh, table, snippet } }, s) => {
+}, ({ input: { model, refresh, table } }, s) => {
   if (table)
     return renderTable(model, table, s)
-  if (snippet)
-    return renderSnippet(model, snippet, refresh, s)
   const { scalar, extra } = createScalar(model, s)
   let lineCount = 0
   function branch(node: JsonNode, comma = false, tracking = false): KNode {
@@ -182,9 +170,7 @@ export const viewer = defineView(primitive, {
               )
             : (
                 <>
-                  {kind === 'code' && !model.renderer(node)
-                    ? <Outlet name="snippet" node={node} />
-                    : scalar(node, true)}
+                  {scalar(node, true)}
                   {comma ? ',' : ''}
                 </>
               )}

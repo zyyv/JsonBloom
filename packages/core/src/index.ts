@@ -52,7 +52,7 @@ export function createInspector(options: Options = {}) {
         meta: match?.meta,
         pluginId: id,
         pluginName: id,
-        kind: id ?? type,
+        kind: plugin?.kind?.(ctx) ?? id ?? type,
         count,
         text: plugin?.format?.(ctx) ?? (type === 'object' || array
           ? String(count)

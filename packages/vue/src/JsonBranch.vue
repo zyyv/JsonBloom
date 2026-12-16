@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { JsonNode } from '@superjson/core'
 import type { Model } from '@superjson/ui'
-import type { Component, PropType } from 'vue'
+import type { Component } from 'vue'
 import { Sekiso, View } from '@sekiso/vue'
 import { createViewerApp, viewer } from '@superjson/ui'
-import { defineComponent, h, shallowRef } from 'vue'
+import { h, shallowRef } from 'vue'
 import ColorValue from './ColorValue.vue'
 import PalettePanel from './PalettePanel.vue'
 import SeriesChart from './SeriesChart.vue'
@@ -18,24 +18,6 @@ const revision = shallowRef(0)
 function refresh() {
   revision.value++
 }
-const Snippet = defineComponent({
-  props: {
-    node: { type: Object as PropType<JsonNode>, required: true },
-  },
-  setup(p) {
-    const version = shallowRef(0)
-    const update = () => version.value++
-    return () => h(View, {
-      of: viewer,
-      input: {
-        model: props.model,
-        snippet: p.node,
-        refresh: update,
-        revision: version.value,
-      },
-    })
-  },
-})
 function Icon({ icon }: { icon: string | Component }) {
   return typeof icon === 'string'
     ? h(SvgIcon, { path: icon })
@@ -46,7 +28,6 @@ const outlets = {
   palette: PalettePanel,
   icon: Icon,
   table: ({ node }: { node: JsonNode }) => h(VirtualTable, { model: props.model, node, refresh }),
-  snippet: Snippet,
   chart: ({ node }: { node: JsonNode }) => h(SeriesChart, { values: node.value as number[] }),
   native: ({ component, node, text }: { component: Component, node: JsonNode, text?: string }) =>
     h(component, text === undefined

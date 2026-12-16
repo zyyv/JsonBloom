@@ -8,10 +8,17 @@ import { plugins } from './plugins'
 
 const config = defineModel<Config>({ required: true })
 const open = shallowRef(!matchMedia('(max-width: 860px)').matches)
-const names = [
-  ...builtins,
-  ...plugins,
-].map(plugin => plugin.id)
+const pluginGroups = [
+  {
+    title: 'Built-in plugins',
+    names: builtins.map(plugin => plugin.id),
+  },
+  {
+    title: 'User plugins',
+    names: plugins.map(plugin => plugin.id),
+  },
+]
+const names = pluginGroups.flatMap(group => group.names)
 function field<K extends keyof Config>(key: K) {
   return computed({
     get: () => config.value[key],
@@ -87,10 +94,10 @@ const enabled = computed({
           <input v-model.number="tableMaxHeight" type="range" min="80" max="800" step="20" :disabled="!enabled.includes('table')">
         </label>
       </div>
-      <div class="group">
-        <h2>Plugins</h2>
+      <div v-for="group in pluginGroups" :key="group.title" class="group" role="group" :aria-label="group.title">
+        <h2>{{ group.title }}</h2>
         <div class="plugins">
-          <label v-for="name in names" :key="name">
+          <label v-for="name in group.names" :key="name">
             <input v-model="enabled" type="checkbox" :value="name">
             {{ name }}
           </label>
