@@ -10,11 +10,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@superjson/ui/style.css': fileURLToPath(new URL('./packages/ui/src/style.css', import.meta.url)),
-      '@superjson/ui': source('ui'),
-      '@superjson/react': source('react'),
-      '@superjson/core': source('core'),
-      '@superjson/vue': source('vue'),
+      '@jsonbloom/ui/style.css': fileURLToPath(new URL('./packages/ui/src/style.css', import.meta.url)),
+      '@jsonbloom/ui': source('ui'),
+      '@jsonbloom/react': source('react'),
+      '@jsonbloom/core': source('core'),
+      '@jsonbloom/vue': source('vue'),
     },
   },
 })

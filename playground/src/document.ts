@@ -1,4 +1,4 @@
-import type { JsonNode } from '@superjson/core'
+import type { JsonNode } from '@jsonbloom/core'
 
 export function jsonPath(path: JsonNode['path']) {
   return `$${path.map(key => typeof key === 'number'

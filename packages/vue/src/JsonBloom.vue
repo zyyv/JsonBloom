@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Preview } from '@superjson/ui'
+import type { Preview } from '@jsonbloom/ui'
 import type { ViewerProps } from './viewer'
-import { createModel, createPreview } from '@superjson/ui'
+import { createModel, createPreview } from '@jsonbloom/ui'
 import { computed, onUnmounted, provide, shallowRef, watch } from 'vue'
 import JsonBranch from './JsonBranch.vue'
 import { viewerKey } from './viewer'
@@ -40,10 +40,10 @@ watch(model, hide)
 </script>
 
 <template>
-  <div class="sj" :data-theme="theme" :class="{ 'sj-numbered': props.showLineNumbers }" @keydown.esc="hide" @scroll.capture="hide">
+  <div class="jb" :data-theme="theme" :class="{ 'jb-numbered': props.showLineNumbers }" @keydown.esc="hide" @scroll.capture="hide">
     <JsonBranch :model="model" />
     <Teleport to="body">
-      <div v-if="preview" class="sj-preview" :data-theme="theme" :style="{ left: `${preview.left}px`, top: `${preview.top}px` }">
+      <div v-if="preview" class="jb-preview" :data-theme="theme" :style="{ left: `${preview.left}px`, top: `${preview.top}px` }">
         <img v-if="preview.image" :src="preview.node.text" alt="Image preview" referrerpolicy="no-referrer">
         <iframe v-else sandbox="" referrerpolicy="no-referrer" :src="preview.node.text" title="Link preview" tabindex="-1" />
       </div>

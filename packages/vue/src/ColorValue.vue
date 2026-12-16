@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ValueProps } from './plugins'
+import { colorPaint } from '@jsonbloom/core'
+import { colorView, placeColorPopover } from '@jsonbloom/ui'
 import { View } from '@sekiso/vue'
-import { colorPaint } from '@superjson/core'
-import { colorView, placeColorPopover } from '@superjson/ui'
 import { shallowRef, useId } from 'vue'
 
 defineProps<ValueProps>()
@@ -17,9 +17,9 @@ function toggle(event: Event) {
 </script>
 
 <template>
-  <span class="sj-string">
-    <button type="button" class="sj-swatch" :aria-label="`Inspect ${node.text}`" :popovertarget="id" :style="{ '--paint': colorPaint(node.text) }" />
-    <span :id="id" class="sj-color-popover" popover="auto" @toggle="toggle">
+  <span class="jb-string">
+    <button type="button" class="jb-swatch" :aria-label="`Inspect ${node.text}`" :popovertarget="id" :style="{ '--paint': colorPaint(node.text) }" />
+    <span :id="id" class="jb-color-popover" popover="auto" @toggle="toggle">
       <View v-if="open" :of="colorView" :input="[node.text]" />
     </span>{{ text }}
   </span>

@@ -15,7 +15,7 @@ for (const name of names) {
     const { output } = await build({
       configFile: false, root: path('../'), logLevel: 'error',
       plugins: [vue()], define: { 'process.env.NODE_ENV': '"production"' },
-      resolve: { dedupe: ['vue'], alias: { '@superjson/core': path('../../../packages/core/src/index.ts') } },
+      resolve: { dedupe: ['vue'], alias: { '@jsonbloom/core': path('../../../packages/core/src/index.ts') } },
       build: { write: false, minify: 'esbuild', cssCodeSplit: false,
         rollupOptions: {
           preserveEntrySignatures: 'strict', input: path(name + '.js'),

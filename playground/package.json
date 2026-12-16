@@ -1,5 +1,5 @@
 {
-  "name": "@superjson/playground",
+  "name": "@jsonbloom/playground",
   "private": true,
   "type": "module",
   "dependencies": {

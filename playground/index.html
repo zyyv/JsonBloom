@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="sj-theme">
+<html lang="en" class="jb-theme">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,13 +8,13 @@
       const root = document.documentElement
       root.style.colorScheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       try {
-        const saved = localStorage.getItem('superjson-theme')
+        const saved = localStorage.getItem('jsonbloom-theme')
         if (saved === 'dark' || saved === 'light')
           root.style.colorScheme = saved
       }
       catch {}
     </script>
-    <title>SuperJson · Playground</title>
+    <title>JsonBloom · Playground</title>
   </head>
   <body>
     <div id="app"></div>

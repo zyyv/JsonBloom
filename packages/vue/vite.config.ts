@@ -13,7 +13,7 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rolldownOptions: {
-      external: [/^@ui-sdk\/core(?:\/|$)/, 'vue', '@superjson/core', '@superjson/ui'],
+      external: [/^@ui-sdk\/core(?:\/|$)/, 'vue', '@jsonbloom/core', '@jsonbloom/ui'],
     },
   },
 })

@@ -1,16 +1,16 @@
-import type { JsonNode, PluginEntry } from '@superjson/core'
-import type { Model, Preview, ViewerOptions, ViewInput, ViewPlugin } from '@superjson/ui'
+import type { JsonNode, PluginEntry } from '@jsonbloom/core'
+import type { Model, Preview, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
 import type { ComponentType, SyntheticEvent } from 'react'
+import { definePlugin } from '@jsonbloom/core'
+import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, tableOffset, viewer } from '@jsonbloom/ui'
 import { Sekiso, View } from '@sekiso/react'
-import { definePlugin } from '@superjson/core'
-import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, tableOffset, viewer } from '@superjson/ui'
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Chart } from './chart'
 import { ColorValue, PalettePanel } from './color'
-import '@superjson/ui/style.css'
+import '@jsonbloom/ui/style.css'
 
-export { defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@superjson/ui'
+export { defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@jsonbloom/ui'
 export interface NodeProps { node: JsonNode }
 export interface ValueProps extends NodeProps { text: string }
 export type ReactPlugin = ViewPlugin<string | ComponentType> & {
@@ -39,7 +39,7 @@ function Table({ node }: NodeProps) {
   const [top, setTop] = useState(0)
   const height = Math.max(80, model.props.tableMaxHeight ?? 360)
   return (
-    <div className="sj-scroll" tabIndex={0} style={{ maxHeight: height }} onScroll={e => setTop(tableOffset(e.currentTarget.scrollTop))}>
+    <div className="jb-scroll" tabIndex={0} style={{ maxHeight: height }} onScroll={e => setTop(tableOffset(e.currentTarget.scrollTop))}>
       <View
         of={viewer}
         input={{
@@ -91,7 +91,7 @@ function Button({ action, title, expanded, pressed, run, icon, text }: {
   return (
     <button
       type="button"
-      className={`sj-${action}`}
+      className={`jb-${action}`}
       aria-expanded={expanded}
       aria-pressed={pressed}
       aria-label={title}
@@ -129,7 +129,7 @@ const outlets = {
   link: Link,
 } as unknown as Record<string, ComponentType<Record<string, unknown>>>
 
-export function SuperJson(props: ViewerProps) {
+export function JsonBloom(props: ViewerProps) {
   const [app] = useState(createViewerApp)
   const [popup, setPopup] = useState<Preview>()
   const [revision, refresh] = useReducer((n: number) => n + 1, 0)
@@ -172,7 +172,7 @@ export function SuperJson(props: ViewerProps) {
     <Viewer.Provider value={{ model, refresh, preview }}>
       <div
         data-theme={props.theme}
-        className={props.showLineNumbers ? 'sj sj-numbered' : 'sj'}
+        className={props.showLineNumbers ? 'jb jb-numbered' : 'jb'}
         onScrollCapture={preview.hide}
         onKeyDown={(e) => {
           if (e.key === 'Escape')
@@ -182,7 +182,7 @@ export function SuperJson(props: ViewerProps) {
         <Sekiso app={app} outlets={outlets}><View of={viewer} input={input} /></Sekiso>
       </div>
       {popup && createPortal(
-        <div className="sj-preview" data-theme={props.theme} style={{ left: popup.left, top: popup.top }}>
+        <div className="jb-preview" data-theme={props.theme} style={{ left: popup.left, top: popup.top }}>
           {popup.image
             ? <img src={popup.node.text} alt="" referrerPolicy="no-referrer" />
             : <iframe sandbox="" src={popup.node.text} title="Link preview" tabIndex={-1} referrerPolicy="no-referrer" />}

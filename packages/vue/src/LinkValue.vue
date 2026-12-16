@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ValueProps } from './plugins'
-import { resolveIcon } from '@superjson/ui'
+import { resolveIcon } from '@jsonbloom/ui'
 import { computed, onUnmounted } from 'vue'
 import SvgIcon from './SvgIcon.vue'
 import { useViewer } from './viewer'

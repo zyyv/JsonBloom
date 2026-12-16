@@ -1,7 +1,7 @@
 /** @jsxImportSource @sekiso/core */
 import type { ViewInput } from './model'
 import type { Parts } from './view'
-import { rowWindow, tableRows } from '@superjson/core'
+import { rowWindow, tableRows } from '@jsonbloom/core'
 import { createScalar } from './scalar'
 
 const columnCache = new WeakMap<object, string[]>()

@@ -1,5 +1,5 @@
+export { default as JsonBloom } from './JsonBloom.vue'
 export { defineVuePlugin, type NodeProps, type ValueProps, vueBuiltins, type VuePlugin } from './plugins'
-export { default as SuperJson } from './SuperJson.vue'
 export { default as SvgIcon } from './SvgIcon.vue'
 export type { ViewerProps } from './viewer'
-export { defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@superjson/ui'
+export { defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@jsonbloom/ui'

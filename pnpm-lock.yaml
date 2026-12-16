@@ -225,16 +225,16 @@ importers:
       '@antfu/eslint-config':
         specifier: catalog:lint
         version: 10.0.0(@typescript-eslint/typescript-estree@8.76.0(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0)(typescript@6.0.3))(@vue/compiler-sfc@3.5.47)(eslint@10.17.0)(typescript@6.0.3)
-      '@superjson/core':
+      '@jsonbloom/core':
         specifier: workspace:*
         version: link:packages/core
-      '@superjson/react':
+      '@jsonbloom/react':
         specifier: workspace:*
         version: link:packages/react
-      '@superjson/ui':
+      '@jsonbloom/ui':
         specifier: workspace:*
         version: link:packages/ui
-      '@superjson/vue':
+      '@jsonbloom/vue':
         specifier: workspace:*
         version: link:packages/vue
       '@types/node':
@@ -288,10 +288,10 @@ importers:
       '@sekiso/react':
         specifier: 0.0.4
         version: 0.0.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@superjson/core':
+      '@jsonbloom/core':
         specifier: workspace:*
         version: link:../core
-      '@superjson/ui':
+      '@jsonbloom/ui':
         specifier: workspace:*
         version: link:../ui
       '@ui-sdk/core':
@@ -309,7 +309,7 @@ importers:
       '@sekiso/core':
         specifier: 0.0.4
         version: 0.0.4
-      '@superjson/core':
+      '@jsonbloom/core':
         specifier: workspace:*
         version: link:../core
       '@ui-sdk/core':
@@ -321,10 +321,10 @@ importers:
       '@sekiso/vue':
         specifier: 0.0.4
         version: 0.0.4(vue@3.5.47(typescript@6.0.3))
-      '@superjson/core':
+      '@jsonbloom/core':
         specifier: workspace:*
         version: link:../core
-      '@superjson/ui':
+      '@jsonbloom/ui':
         specifier: workspace:*
         version: link:../ui
       '@ui-sdk/core':

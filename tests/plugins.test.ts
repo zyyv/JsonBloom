@@ -1,14 +1,14 @@
-import type { NodeProps, ViewerProps } from '@superjson/vue'
+import type { NodeProps, ViewerProps } from '@jsonbloom/vue'
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { builtins, createInspector, definePlugin, plugins } from '@superjson/core'
-import { defineVuePlugin, SuperJson, vueBuiltins } from '@superjson/vue'
+import { builtins, createInspector, definePlugin, plugins } from '@jsonbloom/core'
+import { defineVuePlugin, JsonBloom, vueBuiltins } from '@jsonbloom/vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 function render(props: ViewerProps) {
   return renderToString(createSSRApp({
-    render: () => h(SuperJson, props),
+    render: () => h(JsonBloom, props),
   }))
 }
 
@@ -96,7 +96,7 @@ it('keeps explicit built-ins below user factories and scopes switches to one ins
       plugins.color({ disabled: false }),
     ],
   })
-  assert.match(html, /sj-swatch/)
+  assert.match(html, /jb-swatch/)
 })
 
 it('prioritizes user matches over higher built-in scores and falls back on a miss', () => {
@@ -249,7 +249,7 @@ it('supports selective presets, inline items and lazy custom panels', async () =
   })
   assert.match(html, /<i>1<\/i>.*<i>2<\/i>/)
   assert.match(html, /numbers<\/button>/)
-  assert.match(html, /sj-swatch/)
+  assert.match(html, /jb-swatch/)
   assert.doesNotMatch(html, /href=|lazy content/)
 })
 

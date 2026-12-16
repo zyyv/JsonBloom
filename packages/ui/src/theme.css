@@ -1,24 +1,24 @@
 /* Cosmofi Daybreak / Starfield · https://cosmofi.iki.moe/ */
-.sj, .sj-preview, .sj-theme {
-  --sj-page: light-dark(#f7f7f6, #161616);
-  --sj-panel: var(--sj-surface, light-dark(#f2f2f0, #1a1a1a));
-  --sj-raised: light-dark(#e8e8e6, #242424);
-  --sj-ink: var(--sj-foreground, light-dark(#535248, #c1bfb3));
-  --sj-secondary: light-dark(#6e6d68, #92918b);
-  --sj-muted: light-dark(#8c8b84, #77766d);
-  --sj-line: light-dark(#d2d2d0, #333333);
-  --sj-guide: light-dark(#c2c2c0, #404040);
-  --sj-track: light-dark(#a0a09c, #545450);
-  --sj-halo: var(--sj-accent, light-dark(#696685, #a19ec2));
-  --sj-halo-bg: light-dark(#e1e1e9, #292831);
-  --sj-afterglow: light-dark(#9a5255, #dc8789);
-  --sj-afterglow-bg: light-dark(#edddde, #352426);
-  --sj-unripe: light-dark(#6a7038, #a0a77b);
-  --sj-constant: light-dark(#387562, #539579);
-  --sj-life: light-dark(#4c7663, #7dad96);
-  --sj-life-bg: light-dark(#d9e1dc, #252e29);
-  --sj-regolith: light-dark(#8d6135, #bd9976);
-  --sj-regolith-bg: light-dark(#e7dfd6, #302922);
+.jb, .jb-preview, .jb-theme {
+  --jb-page: light-dark(#f7f7f6, #161616);
+  --jb-panel: var(--jb-surface, light-dark(#f2f2f0, #1a1a1a));
+  --jb-raised: light-dark(#e8e8e6, #242424);
+  --jb-ink: var(--jb-foreground, light-dark(#535248, #c1bfb3));
+  --jb-secondary: light-dark(#6e6d68, #92918b);
+  --jb-muted: light-dark(#8c8b84, #77766d);
+  --jb-line: light-dark(#d2d2d0, #333333);
+  --jb-guide: light-dark(#c2c2c0, #404040);
+  --jb-track: light-dark(#a0a09c, #545450);
+  --jb-halo: var(--jb-accent, light-dark(#696685, #a19ec2));
+  --jb-halo-bg: light-dark(#e1e1e9, #292831);
+  --jb-afterglow: light-dark(#9a5255, #dc8789);
+  --jb-afterglow-bg: light-dark(#edddde, #352426);
+  --jb-unripe: light-dark(#6a7038, #a0a77b);
+  --jb-constant: light-dark(#387562, #539579);
+  --jb-life: light-dark(#4c7663, #7dad96);
+  --jb-life-bg: light-dark(#d9e1dc, #252e29);
+  --jb-regolith: light-dark(#8d6135, #bd9976);
+  --jb-regolith-bg: light-dark(#e7dfd6, #302922);
 }
-.sj[data-theme=light], .sj-preview[data-theme=light] { color-scheme: light }
-.sj[data-theme=dark], .sj-preview[data-theme=dark] { color-scheme: dark }
+.jb[data-theme=light], .jb-preview[data-theme=light] { color-scheme: light }
+.jb[data-theme=dark], .jb-preview[data-theme=dark] { color-scheme: dark }

@@ -1,9 +1,9 @@
-import type { NodeProps } from '@superjson/react'
+import type { NodeProps } from '@jsonbloom/react'
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { defineReactPlugin, SuperJson as ReactJson } from '@superjson/react'
-import { defineViewPlugin } from '@superjson/ui'
-import { SuperJson as VueJson } from '@superjson/vue'
+import { defineReactPlugin, JsonBloom as ReactJson } from '@jsonbloom/react'
+import { defineViewPlugin } from '@jsonbloom/ui'
+import { JsonBloom as VueJson } from '@jsonbloom/vue'
 import { createElement } from 'react'
 import { renderToString as reactHtml } from 'react-dom/server'
 import { createSSRApp, h } from 'vue'
@@ -38,8 +38,8 @@ it('shares annotated values, escaped literals and rules across SSR adapters', as
     assert.match(html, /data-tone="success"/)
     assert.match(html, /&lt;script&gt;/)
     assert.doesNotMatch(html, /<script>|<iframe|<img|mailto:/)
-    assert.equal(html.match(/class="sj-swatch"/g)?.length, 2)
-    assert.equal(html.match(/class="sj-tag"/g)?.length, 2)
+    assert.equal(html.match(/class="jb-swatch"/g)?.length, 2)
+    assert.equal(html.match(/class="jb-tag"/g)?.length, 2)
     assert.match(html, /href="https:\/\/example.org"/)
   }
 })

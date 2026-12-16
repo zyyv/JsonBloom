@@ -1,5 +1,5 @@
-import type { JsonNode } from '@superjson/core'
-import { chartPoints } from '@superjson/core'
+import type { JsonNode } from '@jsonbloom/core'
+import { chartPoints } from '@jsonbloom/core'
 import { useId, useMemo, useState } from 'react'
 
 export function Chart({ node }: { node: JsonNode }) {
@@ -11,7 +11,7 @@ export function Chart({ node }: { node: JsonNode }) {
   const current = points[active ?? values.length - 1] ?? points.at(-1)!
   const count = Math.min(6, values.length)
   return (
-    <div className="sj-chart">
+    <div className="jb-chart">
       <strong>{current.value.toLocaleString('en-US')}</strong>
       {' '}
       <small>
@@ -34,7 +34,7 @@ export function Chart({ node }: { node: JsonNode }) {
             <stop offset="1" stopColor="currentColor" stopOpacity=".02" />
           </linearGradient>
         </defs>
-        {[6, 35, 65, 94].map(y => <path key={y} d={`M0 ${y}h100`} stroke="var(--sj-line)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />)}
+        {[6, 35, 65, 94].map(y => <path key={y} d={`M0 ${y}h100`} stroke="var(--jb-line)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />)}
         <polygon points={`0,100 ${line} 100,100`} fill={`url(#${id})`} />
         <polyline points={line} stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke" />
         <line x1={current.x} x2={current.x} y1={current.y} y2="100" stroke="currentColor" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />

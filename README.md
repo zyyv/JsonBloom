@@ -1,6 +1,6 @@
-# SuperJson
+# JsonBloom
 
-SuperJson keeps JSON syntax visible, with inline color swatches, tag badges and hover previews. Expand arrays as JSON or open an optional chart, palette or table beside the source.
+JsonBloom keeps JSON syntax visible, with inline color swatches, tag badges and hover previews. Expand arrays as JSON or open an optional chart, palette or table beside the source.
 
 ## Run locally
 
@@ -23,10 +23,10 @@ Hover a row or tab to its **···** button to copy its JSON value, key or JSONP
 
 ## Packages
 
-- `@superjson/core` provides the framework-independent inspector, semantic plugins, table alignment and chart coordinates.
-- `@superjson/ui` owns the Sekiso tree and table views, shared badges, preview logic and styles.
-- `@superjson/vue` provides the Vue 3.5+ component and native Vue plugin hooks.
-- `@superjson/react` provides the React 19 component and native React plugin hooks.
+- `@jsonbloom/core` provides the framework-independent inspector, semantic plugins, table alignment and chart coordinates.
+- `@jsonbloom/ui` owns the Sekiso tree and table views, shared badges, preview logic and styles.
+- `@jsonbloom/vue` provides the Vue 3.5+ component and native Vue plugin hooks.
+- `@jsonbloom/react` provides the React 19 component and native React plugin hooks.
 
 These examples use local workspace packages. Each application needs only its framework adapter and the matching stylesheet. The two adapters share the inspector and Sekiso view. They mount links, buttons, interactive SVG charts and scroll containers through framework outlets.
 
@@ -34,8 +34,8 @@ These examples use local workspace packages. Each application needs only its fra
 
 ```vue
 <script setup lang="ts">
-import { SuperJson } from '@superjson/vue'
-import '@superjson/vue/style.css'
+import { JsonBloom } from '@jsonbloom/vue'
+import '@jsonbloom/vue/style.css'
 
 const data = {
   profile: { theme: '#674ae8', tags: ['Vue', 'Design'] },
@@ -45,15 +45,15 @@ const data = {
 </script>
 
 <template>
-  <SuperJson show-line-numbers :table-max-height="360" :data="data" :rules="{ 'users.*.id': false }" />
+  <JsonBloom show-line-numbers :table-max-height="360" :data="data" :rules="{ 'users.*.id': false }" />
 </template>
 ```
 
 ### React
 
 ```tsx
-import { SuperJson } from '@superjson/react'
-import '@superjson/react/style.css'
+import { JsonBloom } from '@jsonbloom/react'
+import '@jsonbloom/react/style.css'
 
 const data = {
   profile: { theme: '#674ae8', tags: ['React', 'Design'] },
@@ -62,7 +62,7 @@ const data = {
 }
 
 export function Inspector() {
-  return <SuperJson data={data} showLineNumbers tableMaxHeight={360} />
+  return <JsonBloom data={data} showLineNumbers tableMaxHeight={360} />
 }
 ```
 
@@ -73,11 +73,11 @@ Pass parsed JSON. Replace the data object when editing it. The viewer keeps fold
 The Vue and React viewers use local SVG paths with a 24 × 24 viewBox and currentColor strokes. The optional `icon` prop accepts a partial map for `fold`, `chart`, `table`, `palette`, `email`, `phone`, `link` and `image`. A string supplies the SVG path's `d` value. Set an entry to `false` to hide its icon. Omitted entries keep their defaults.
 
 ```vue
-<SuperJson :data="data" :icon="{ chart: 'M3 19L10 9L15 14L21 4', email: false }" />
+<JsonBloom :data="data" :icon="{ chart: 'M3 19L10 9L15 14L21 4', email: false }" />
 ```
 
 ```tsx
-<SuperJson data={data} icon={{ chart: 'M3 19L10 9L15 14L21 4', email: false }} />
+<JsonBloom data={data} icon={{ chart: 'M3 19L10 9L15 14L21 4', email: false }} />
 ```
 
 Built-in SVGs live in [icons](packages/ui/src/icons). Playground code blocks show the original source first. A floating button switches between Format and Origin. The first Format click loads Prettier and the required parser plugins on demand. Copy writes the visible version to the clipboard and shows a checkmark on success.
@@ -133,7 +133,7 @@ The `url` plugin recognizes `tel:` links and international numbers starting with
 Use `plugins.color()` for both single colors and palettes, and `plugins.url()` for links, images, email addresses and phone numbers. In configuration and rules, replace `palette` with `color` and replace both `image` and `email` with `url`. The display kinds (`node.kind`) remain `palette`, `image` and `email` for renderer overrides.
 
 ```ts
-import { createInspector, plugins } from '@superjson/core'
+import { createInspector, plugins } from '@jsonbloom/core'
 
 const inspect = createInspector({ builtins: [plugins.color(), plugins.url()] })
 ```
@@ -143,7 +143,7 @@ const inspect = createInspector({ builtins: [plugins.color(), plugins.url()] })
 Pass the same options to Core, Vue or React. Use an existing ID to replace a plugin or a new ID to add one. Older plugins can still use `name` when `id` is absent. `node.pluginName` remains an alias for `node.pluginId`.
 
 ```ts
-import { createInspector, definePlugin, plugins } from '@superjson/core'
+import { createInspector, definePlugin, plugins } from '@jsonbloom/core'
 
 const timestamp = definePlugin({
   id: 'timestamp',
@@ -165,7 +165,7 @@ Call each factory when building the array. All factories accept `{ disabled: boo
 ### Share a plugin across Vue and React
 
 ```ts
-import { defineViewPlugin } from '@superjson/ui'
+import { defineViewPlugin } from '@jsonbloom/ui'
 
 export const status = defineViewPlugin({
   id: 'status',
@@ -183,7 +183,7 @@ Pass the same array of plugins to either component. Vue accepts `:plugins="[stat
 ### Framework-specific components
 
 ```tsx
-import { defineReactPlugin, type NodeProps } from '@superjson/react'
+import { defineReactPlugin, type NodeProps } from '@jsonbloom/react'
 
 export const status = defineReactPlugin({
   id: 'status',
@@ -192,11 +192,11 @@ export const status = defineReactPlugin({
 })
 ```
 
-Each inspector has its own registry. Use `definePlugin` from `@superjson/core` for recognition and formatting. Use `defineVuePlugin` from `@superjson/vue` to bundle the same hooks with components. Plain plugin objects still work.
+Each inspector has its own registry. Use `definePlugin` from `@jsonbloom/core` for recognition and formatting. Use `defineVuePlugin` from `@jsonbloom/vue` to bundle the same hooks with components. Plain plugin objects still work.
 
 ```vue
 <script setup lang="ts">
-import { defineVuePlugin, type NodeProps, SuperJson } from '@superjson/vue'
+import { defineVuePlugin, type NodeProps, JsonBloom } from '@jsonbloom/vue'
 import { h } from 'vue'
 
 const status = defineVuePlugin({
@@ -209,7 +209,7 @@ const status = defineVuePlugin({
 </script>
 
 <template>
-  <SuperJson :data="{ status: 'ready' }" :plugins="[status()]" />
+  <JsonBloom :data="{ status: 'ready' }" :plugins="[status()]" />
 </template>
 ```
 
@@ -267,11 +267,11 @@ Override individual colors on the viewer or an ancestor. These are the Daybreak 
 
 ```css
 .inspector {
-  --sj-accent: #696685;
-  --sj-surface: #f2f2f0;
-  --sj-foreground: #535248;
-  --sj-key: #535248;
-  --sj-string: #6a7038;
-  --sj-number: #8d6135;
+  --jb-accent: #696685;
+  --jb-surface: #f2f2f0;
+  --jb-foreground: #535248;
+  --jb-key: #535248;
+  --jb-string: #6a7038;
+  --jb-number: #8d6135;
 }
 ```

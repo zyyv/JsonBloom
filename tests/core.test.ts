@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { chartPoints, createInspector, rowWindow, tableRows } from '@superjson/core'
-import { SuperJson } from '@superjson/vue'
+import { chartPoints, createInspector, rowWindow, tableRows } from '@jsonbloom/core'
+import { JsonBloom } from '@jsonbloom/vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import sample from '../playground/src/sample.json'
@@ -63,15 +63,15 @@ it('avoids losing nested fields and handles flat series', () => {
 })
 it('shows JSON with inline enhancements and optional array previews', async () => {
   const html = await renderToString(createSSRApp({
-    render: () => h(SuperJson, { data: sample }),
+    render: () => h(JsonBloom, { data: sample }),
   }))
   assert.match(html, /&quot;workspace&quot;/)
   assert.match(html, /&quot;Horizon Studio&quot;/)
-  assert.match(html, /sj-swatch/)
-  assert.match(html, /sj-tag/)
+  assert.match(html, /jb-swatch/)
+  assert.match(html, /jb-tag/)
   assert.match(html, /250 items/)
   assert.match(html, /&lt;script&gt;/)
-  assert.doesNotMatch(html, /<table|sj-chart|sj-panel/)
+  assert.doesNotMatch(html, /<table|jb-chart|jb-panel/)
 })
 it('preserves escaped keys, commas, array indices and scalar types', async () => {
   const data = {
@@ -79,7 +79,7 @@ it('preserves escaped keys, commas, array indices and scalar types', async () =>
     'createdAt': 1735689600000,
   }
   const html = await renderToString(createSSRApp({
-    render: () => h(SuperJson, { data, expandDepth: 3 }),
+    render: () => h(JsonBloom, { data, expandDepth: 3 }),
   }))
   const text = html.replace(/<[^>]*>/g, '').replaceAll('&quot;', '"')
   assert.equal(text.replace(/2025-01-01 00:00:00 UTC/, '').replaceAll(' ', ''), JSON.stringify(data))
@@ -94,12 +94,12 @@ it('aligns table cells by key even if insertion order changes', () => {
 it('makes the number gutter opt-in', async () => {
   for (const enabled of [undefined, true]) {
     const html = await renderToString(createSSRApp({
-      render: () => h(SuperJson, {
+      render: () => h(JsonBloom, {
         data: { a: 1 },
         showLineNumbers: enabled,
       }),
     }))
-    assert.equal(html.includes('sj-numbered'), !!enabled)
+    assert.equal(html.includes('jb-numbered'), !!enabled)
   }
 })
 it('keeps table windows bounded with a constant scroll height', () => {

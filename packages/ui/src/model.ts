@@ -1,6 +1,6 @@
-import type { JsonNode, Options, Plugin, PluginEntry } from '@superjson/core'
+import type { JsonNode, Options, Plugin, PluginEntry } from '@jsonbloom/core'
 import type { IconMap } from './icons'
-import { builtins, createInspector, definePlugin } from '@superjson/core'
+import { builtins, createInspector, definePlugin } from '@jsonbloom/core'
 
 const builtinPlugins = new Set<Plugin>(builtins)
 

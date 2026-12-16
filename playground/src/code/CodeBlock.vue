@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { highlight } from './highlight'
-import { icons, SvgIcon } from '@superjson/vue'
+import { icons, SvgIcon } from '@jsonbloom/vue'
 import { computed, onUnmounted, shallowRef, watch } from 'vue'
 import { codeParser, formatCode } from './format'
 
@@ -95,13 +95,13 @@ async function copy() {
 </script>
 
 <template>
-  <div class="sj-actions">
-    <button v-if="parser" type="button" :class="`sj-${action}`" :title="title" :aria-label="title" @click="toggleFormat">
+  <div class="jb-actions">
+    <button v-if="parser" type="button" :class="`jb-${action}`" :title="title" :aria-label="title" @click="toggleFormat">
       <SvgIcon :path="icons[status === 'failed' ? 'failed' : action]" />
     </button>
-    <button type="button" :class="`sj-${copyStatus}`" :title="labels[copyStatus]" :aria-label="labels[copyStatus]" @click="copy">
+    <button type="button" :class="`jb-${copyStatus}`" :title="labels[copyStatus]" :aria-label="labels[copyStatus]" @click="copy">
       <SvgIcon :path="icons[copyStatus]" />
     </button>
   </div>
-  <pre class="sj-pre"><code><template v-if="tokens"><span v-for="(token, i) in tokens" :key="i" :style="{ color: token.color }">{{ token.text }}</span></template><template v-else>{{ content }}</template></code></pre>
+  <pre class="jb-pre"><code><template v-if="tokens"><span v-for="(token, i) in tokens" :key="i" :style="{ color: token.color }">{{ token.text }}</span></template><template v-else>{{ content }}</template></code></pre>
 </template>

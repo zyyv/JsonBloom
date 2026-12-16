@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { JsonNode } from '@superjson/core'
-import type { Model } from '@superjson/ui'
+import type { JsonNode } from '@jsonbloom/core'
+import type { Model } from '@jsonbloom/ui'
+import { tableOffset, viewer } from '@jsonbloom/ui'
 import { View } from '@sekiso/vue'
-import { tableOffset, viewer } from '@superjson/ui'
 import { computed, shallowRef } from 'vue'
 
 const { model, node, refresh } = defineProps<{ model: Model, node: JsonNode, refresh: () => void }>()
@@ -14,7 +14,7 @@ function scroll(event: Event) {
 </script>
 
 <template>
-  <div class="sj-scroll" tabindex="0" :style="{ maxHeight: `${height}px` }" @scroll.passive="scroll">
+  <div class="jb-scroll" tabindex="0" :style="{ maxHeight: `${height}px` }" @scroll.passive="scroll">
     <View :of="viewer" :input="{ model, refresh, table: { node, top, height } }" />
   </div>
 </template>

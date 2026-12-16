@@ -1,7 +1,7 @@
 /** @jsxImportSource @sekiso/core */
 
+import { colorPaint, describeColor } from '@jsonbloom/core'
 import { defineView, input } from '@sekiso/core/view'
-import { colorPaint, describeColor } from '@superjson/core'
 import { definePrimitive } from '@ui-sdk/core'
 
 const panel = definePrimitive({

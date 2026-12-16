@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { JsonNode } from '@superjson/core'
-import { icons, SuperJson, SvgIcon } from '@superjson/vue'
+import type { JsonNode } from '@jsonbloom/core'
+import { icons, JsonBloom, SvgIcon } from '@jsonbloom/vue'
 import { computed, defineAsyncComponent, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { defaults } from './config'
 import ConfigPanel from './ConfigPanel.vue'
@@ -19,7 +19,7 @@ function toggleTheme() {
     : 'dark'
   document.documentElement.style.colorScheme = theme.value
   try {
-    localStorage.setItem('superjson-theme', theme.value)
+    localStorage.setItem('jsonbloom-theme', theme.value)
   }
   catch {
     // Storage may be disabled.
@@ -166,7 +166,7 @@ async function copy() {
       <div class="logo">
         <SvgIcon :path="icons.braces" :size="23" />
       </div>
-      <b>SuperJson</b><span class="divider">/</span> <span class="page-name">Playground</span>
+      <b>JsonBloom</b><span class="divider">/</span> <span class="page-name">Playground</span>
       <div class="switch" aria-label="Framework">
         <button v-for="name in (['Vue', 'React'] as const)" :key="name" :aria-pressed="framework === name" @click="framework = name">
           {{ name }}
@@ -207,7 +207,7 @@ async function copy() {
       <ConfigPanel v-if="visual" v-model="config" />
       <div ref="preview" class="preview" :style="previewStyle">
         <TreeTools v-if="visual" ref="tools" :data="data" @focus="focusPath = $event" @depth="setDepth" />
-        <SuperJson v-if="framework === 'Vue'" v-show="visual" :key="treeVersion" :theme="theme" v-bind="viewerConfig" :data="data" :iframe-origins="origins" />
+        <JsonBloom v-if="framework === 'Vue'" v-show="visual" :key="treeVersion" :theme="theme" v-bind="viewerConfig" :data="data" :iframe-origins="origins" />
         <ReactViewer v-else v-show="visual" :key="treeVersion" :theme="theme" :config="viewerConfig" :data="data" />
         <template v-if="!visual">
           <p v-if="error" role="alert">

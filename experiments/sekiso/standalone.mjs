@@ -4,4 +4,4 @@ const html = readFileSync('dist/index.html','utf8')
     '<script type="module">' + readFileSync('dist' + src,'utf8').replace(/<\/script/gi,'<\\/script') + '</script>')
   .replace(/<link[^>]+href="([^"]+)"[^>]*>/, (_, src) =>
     '<style>' + readFileSync('dist' + src,'utf8') + '</style>')
-writeFileSync('dist/SuperJson.html',html)
+writeFileSync('dist/JsonBloom.html',html)

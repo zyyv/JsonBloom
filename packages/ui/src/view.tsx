@@ -1,7 +1,7 @@
 /** @jsxImportSource @sekiso/core */
 
+import type { JsonNode } from '@jsonbloom/core'
 import type { KNode } from '@sekiso/core/view'
-import type { JsonNode } from '@superjson/core'
 import type { ViewInput } from './model'
 import { createApp } from '@sekiso/core/app'
 import { createI18n } from '@sekiso/core/i18n'
@@ -27,9 +27,9 @@ export function createViewerApp() {
     'boolean',
     'null',
     'badge',
-  ].map(k => [`json-${k}`, `sj-${k}`]))
+  ].map(k => [`json-${k}`, `jb-${k}`]))
   return createApp({
-    theme: defineTheme({ name: 'superjson', slots }),
+    theme: defineTheme({ name: 'jsonbloom', slots }),
     i18n: createI18n({ locale: 'en', messages: {} }),
   })
 }
@@ -137,8 +137,8 @@ export const viewer = defineView(primitive, {
       ? node.children(start, end - start).map((child, i) => branch(child, start + i < node.count - 1, start + i === target))
       : null
     const vars = depth
-      ? { 'sj-depth': depth }
-      : { 'sj-depth': depth, 'sj-digits': String(lineCount).length }
+      ? { 'jb-depth': depth }
+      : { 'jb-depth': depth, 'jb-digits': String(lineCount).length }
     return (
       <s.Branch key={path} vars={vars}>
         <s.Line data={{

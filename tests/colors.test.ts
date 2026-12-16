@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { colorPaint, createInspector, describeColor, isColor } from '@superjson/core'
+import { colorPaint, createInspector, describeColor, isColor } from '@jsonbloom/core'
 
 it('accepts mixed color models and preserves the exact JSON source', () => {
   const values = [

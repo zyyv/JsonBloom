@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { JsonNode } from '@superjson/core'
+import type { JsonNode } from '@jsonbloom/core'
 import { computed, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import { jsonPath, searchDocument } from './document'
 
@@ -114,11 +114,11 @@ defineExpose({ select })
 
 <style scoped>
 .tools, dialog div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
-.tools { margin-bottom: 12px; font: 13px system-ui; color: var(--sj-secondary) }
-input, dialog { color: var(--sj-ink); background: var(--sj-panel); border: 1px solid var(--sj-line); border-radius: 8px }
+.tools { margin-bottom: 12px; font: 13px system-ui; color: var(--jb-secondary) }
+input, dialog { color: var(--jb-ink); background: var(--jb-panel); border: 1px solid var(--jb-line); border-radius: 8px }
 input { flex: 1; min-width: 130px; padding: 8px 10px; font: inherit }
-button { padding: 8px; color: var(--sj-halo) }
-button:hover { background: var(--sj-halo-bg) }
+button { padding: 8px; color: var(--jb-halo) }
+button:hover { background: var(--jb-halo-bg) }
 dialog { max-width: min(440px, 85vw); padding: 18px }
 dialog::backdrop { background: #0004 }
 code { display: block; overflow-wrap: anywhere; padding: 6px 8px 14px }

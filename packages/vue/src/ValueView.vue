@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ValueProps } from './plugins'
-import { contactHref, resolveIcon } from '@superjson/ui'
+import { contactHref, resolveIcon } from '@jsonbloom/ui'
 import { computed } from 'vue'
 import LinkValue from './LinkValue.vue'
 import SvgIcon from './SvgIcon.vue'

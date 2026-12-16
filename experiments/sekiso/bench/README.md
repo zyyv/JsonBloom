@@ -1,4 +1,4 @@
-# SuperJson virtual table benchmark
+# JsonBloom virtual table benchmark
 
 Run inside experiments/sekiso after installing the repository's root dependencies with pnpm and the experiment's dependencies with npm ci. Node 22.12+ is required.
 

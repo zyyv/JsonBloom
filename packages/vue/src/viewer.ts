@@ -1,5 +1,5 @@
-import type { JsonNode, Options, PluginEntry } from '@superjson/core'
-import type { IconMap } from '@superjson/ui'
+import type { JsonNode, Options, PluginEntry } from '@jsonbloom/core'
+import type { IconMap } from '@jsonbloom/ui'
 import type { Component, InjectionKey } from 'vue'
 import type { VuePlugin } from './plugins'
 import { inject } from 'vue'
@@ -23,5 +23,5 @@ interface Viewer {
   show: (node: JsonNode, event: Event, image: boolean) => void
   hide: () => void
 }
-export const viewerKey: InjectionKey<Viewer> = Symbol('SuperJson')
+export const viewerKey: InjectionKey<Viewer> = Symbol('JsonBloom')
 export const useViewer = () => inject(viewerKey)!

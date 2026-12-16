@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { JsonNode } from '@superjson/core'
-import type { Model } from '@superjson/ui'
+import type { JsonNode } from '@jsonbloom/core'
+import type { Model } from '@jsonbloom/ui'
 import type { Component } from 'vue'
+import { createViewerApp, viewer } from '@jsonbloom/ui'
 import { Sekiso, View } from '@sekiso/vue'
-import { createViewerApp, viewer } from '@superjson/ui'
 import { h, shallowRef } from 'vue'
 import ColorValue from './ColorValue.vue'
 import PalettePanel from './PalettePanel.vue'
@@ -37,7 +37,7 @@ const outlets = {
   button: (p: { action: string, title?: string, expanded?: boolean, pressed?: boolean, run: () => void, icon?: Component | string | false, text?: string }) => {
     return h('button', {
       'type': 'button',
-      'class': `sj-${p.action}`,
+      'class': `jb-${p.action}`,
       'aria-expanded': p.expanded,
       'aria-pressed': p.pressed,
       'aria-label': p.title,

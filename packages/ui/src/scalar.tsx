@@ -1,7 +1,7 @@
 /** @jsxImportSource @sekiso/core */
 
+import type { JsonNode } from '@jsonbloom/core'
 import type { KNode } from '@sekiso/core/view'
-import type { JsonNode } from '@superjson/core'
 import type { Model } from './model'
 import type { Parts } from './view'
 import { Outlet } from '@sekiso/core/view'

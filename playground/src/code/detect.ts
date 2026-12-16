@@ -1,4 +1,4 @@
-import type { Context, Plugin } from '@superjson/core'
+import type { Context, Plugin } from '@jsonbloom/core'
 import flourite from 'flourite'
 
 export function codeLanguage({ key, value }: Pick<Context, 'key' | 'value'>) {

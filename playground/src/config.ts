@@ -1,5 +1,5 @@
-import type { PluginEntry } from '@superjson/core'
-import type { ViewerOptions, ViewPlugin } from '@superjson/ui'
+import type { PluginEntry } from '@jsonbloom/core'
+import type { ViewerOptions, ViewPlugin } from '@jsonbloom/ui'
 import { plugins } from './plugins'
 
 export const fonts = [

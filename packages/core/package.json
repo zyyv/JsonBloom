@@ -1,6 +1,6 @@
 {
-  "name": "@superjson/core",
-  "version": "0.0.0",
+  "name": "@jsonbloom/core",
+  "version": "0.0.1",
   "type": "module",
   "license": "MIT",
   "files": [

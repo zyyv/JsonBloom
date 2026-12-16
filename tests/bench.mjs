@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
-import { createInspector, tableRows } from '@superjson/core'
+import { createInspector, tableRows } from '@jsonbloom/core'
 
 function benchmark(size) {
   const rows = Array.from({ length: size }, (_, id) => ({ id, name: 'test', age: 42 }))

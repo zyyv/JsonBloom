@@ -1,5 +1,5 @@
 {
-  "name": "superjson-workspace",
+  "name": "jsonbloom-workspace",
   "type": "module",
   "private": true,
   "packageManager": "pnpm@12.29.0",
@@ -17,10 +17,10 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
-    "@superjson/core": "workspace:*",
-    "@superjson/react": "workspace:*",
-    "@superjson/ui": "workspace:*",
-    "@superjson/vue": "workspace:*",
+    "@jsonbloom/core": "workspace:*",
+    "@jsonbloom/react": "workspace:*",
+    "@jsonbloom/ui": "workspace:*",
+    "@jsonbloom/vue": "workspace:*",
     "@types/node": "catalog:types",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

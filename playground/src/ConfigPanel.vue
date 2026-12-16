@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Config } from './config'
-import { builtins } from '@superjson/core'
-import { icons, SvgIcon } from '@superjson/vue'
+import { builtins } from '@jsonbloom/core'
+import { icons, SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef } from 'vue'
 import { defaults, fonts } from './config'
 import { plugins } from './plugins'
@@ -114,12 +114,12 @@ const enabled = computed({
   max-height: calc(100dvh - 32px);
   overflow: auto;
   flex: 0 0 272px;
-  background: var(--sj-panel);
-  border: 1px solid var(--sj-line);
+  background: var(--jb-panel);
+  border: 1px solid var(--jb-line);
   border-radius: 12px;
-  color: var(--sj-ink);
+  color: var(--jb-ink);
   font-size: 13px;
-  accent-color: var(--sj-halo);
+  accent-color: var(--jb-halo);
 }
 .heading, label {
   display: flex;
@@ -136,17 +136,17 @@ const enabled = computed({
   font-weight: 630;
 }
 .toggle svg, .reset, .slider span {
-  color: var(--sj-halo);
+  color: var(--jb-halo);
 }
 .reset {
   padding: 6px 9px;
 }
 .reset:hover {
-  background: var(--sj-halo-bg);
+  background: var(--jb-halo-bg);
 }
 .group {
   padding: 18px;
-  border-top: 1px solid var(--sj-line);
+  border-top: 1px solid var(--jb-line);
   display: grid;
   gap: 16px;
 }
@@ -159,9 +159,9 @@ input {
 select {
   padding: 5px 8px;
   width: 78px;
-  border: 1px solid var(--sj-line);
+  border: 1px solid var(--jb-line);
   border-radius: 6px;
-  background: var(--sj-panel);
+  background: var(--jb-panel);
   font: inherit;
   color: inherit;
 }
@@ -174,7 +174,7 @@ select {
   font-size: 14px;
 }
 .font select:hover, .font select:focus-visible {
-  border-color: var(--sj-halo);
+  border-color: var(--jb-halo);
 }
 @supports (appearance: base-select) {
   .font select, .font select::picker(select) {
@@ -183,14 +183,14 @@ select {
   .font select::picker(select) {
     margin-block: 4px;
     padding: 4px;
-    background: var(--sj-panel);
-    color: var(--sj-ink);
-    border: 1px solid var(--sj-line);
+    background: var(--jb-panel);
+    color: var(--jb-ink);
+    border: 1px solid var(--jb-line);
     border-radius: 9px;
     box-shadow: 0 6px 20px #0002;
   }
   .font select::picker-icon {
-    color: var(--sj-secondary);
+    color: var(--jb-secondary);
   }
   .font option {
     padding: 9px 8px;
@@ -200,14 +200,14 @@ select {
   .font option::after {
     content: 'Aa 01';
     margin-left: auto;
-    color: var(--sj-secondary);
+    color: var(--jb-secondary);
   }
   .font option:hover, .font option:focus-visible {
-    background: var(--sj-raised);
+    background: var(--jb-raised);
   }
   .font option:checked {
-    color: var(--sj-halo);
-    background: var(--sj-halo-bg);
+    color: var(--jb-halo);
+    background: var(--jb-halo-bg);
   }
 }
 [role=switch] {
@@ -216,18 +216,18 @@ select {
   height: 18px;
   padding: 3px;
   border-radius: 10px;
-  background: var(--sj-track);
+  background: var(--jb-track);
 }
 [role=switch]::before {
   content: '';
   display: block;
-  background: var(--sj-panel);
+  background: var(--jb-panel);
   width: 12px;
   height: 12px;
   border-radius: 50%;
 }
 [role=switch]:checked {
-  background: var(--sj-halo);
+  background: var(--jb-halo);
 }
 [role=switch]:checked::before {
   transform: translateX(14px);

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { createInspector } from '@superjson/core'
+import { createInspector } from '@jsonbloom/core'
 import { code, codeLanguage } from '../playground/src/code/detect'
 import { codeParser, formatCode } from '../playground/src/code/format'
 import { highlight } from '../playground/src/code/highlight'

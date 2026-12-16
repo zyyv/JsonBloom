@@ -1,6 +1,6 @@
 {
-  "name": "@superjson/vue",
-  "version": "0.0.0",
+  "name": "@jsonbloom/vue",
+  "version": "0.0.1",
   "type": "module",
   "license": "MIT",
   "files": [
@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "@sekiso/vue": "0.0.4",
-    "@superjson/core": "workspace:*",
-    "@superjson/ui": "workspace:*",
+    "@jsonbloom/core": "workspace:*",
+    "@jsonbloom/ui": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.17"
   },
   "peerDependencies": {

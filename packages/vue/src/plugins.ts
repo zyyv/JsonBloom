@@ -1,7 +1,7 @@
-import type { JsonNode } from '@superjson/core'
-import type { ViewPlugin } from '@superjson/ui'
+import type { JsonNode } from '@jsonbloom/core'
+import type { ViewPlugin } from '@jsonbloom/ui'
 import type { Component } from 'vue'
-import { builtins, definePlugin } from '@superjson/core'
+import { builtins, definePlugin } from '@jsonbloom/core'
 
 export interface NodeProps {
   node: JsonNode
