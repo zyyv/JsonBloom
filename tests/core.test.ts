@@ -116,3 +116,48 @@ it('keeps table windows bounded with a constant scroll height', () => {
     after: 0,
   })
 })
+
+it('distinguishes URLs from emails and rejects malformed Unicode even under rules', () => {
+  assert.equal(inspect('https://example.com/@user/avatar.jpg').kind, 'image')
+  assert.equal(inspect('https://example.com/?email=a@b.com').kind, 'url')
+  assert.equal(inspect('first+last@a.b.org').kind, 'email')
+  assert.equal(inspect('hello\uD800@example.org').kind, 'string')
+  assert.equal(createInspector({
+    rules: { email: 'email' },
+  })({ email: 'x\uDC00@y.net' }).children()[0].kind, 'string')
+})
+
+it('keeps extreme coordinates finite and proportional', () => {
+  assert.deepEqual(chartPoints([]), [])
+  assert.deepEqual(chartPoints([-1e308, 0, 1e308]).map(p => p.y), [94, 50, 6])
+  assert.deepEqual(chartPoints([0, 1e307]).map(p => p.y), [94, 6])
+})
+
+it('reuses overlapping ranges, limits cached nodes and isolates inspections', () => {
+  let calls = 0
+  const inspect = createInspector({
+    plugins: [
+      {
+        id: 'rank',
+        types: ['number'],
+        detect: ({ key }) => {
+          calls++
+          return {
+            score: 1,
+            meta: { key },
+          }
+        },
+      },
+    ],
+  })
+  const values = Array.from({ length: 4200 }, (_, i) => i)
+  const root = inspect(values)
+  const first = root.children(0, 10)
+  assert.equal(root.children(5, 10)[0], first[5])
+  assert.equal(calls, 15)
+  assert.equal(first[5].meta?.key, 5)
+  assert.notEqual(inspect(values).children(0, 1)[0], first[0])
+  root.children(15)
+  assert.notEqual(root.children(0, 1)[0], first[0])
+  assert.equal(inspect('const answer = 42').meta?.language, 'JavaScript')
+})

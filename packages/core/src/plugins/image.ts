@@ -2,6 +2,8 @@ import type { Plugin } from '../registry.js'
 import { isLink } from './url.js'
 
 export const image = {
+  id: 'image',
+  types: ['string'],
   name: 'image',
   accepts: isLink,
   detect: ({ key, value }) => /\.(?:avif|webp|gif|png|jpe?g|svg)$/i.test(new URL(String(value)).pathname)

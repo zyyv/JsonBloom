@@ -120,7 +120,14 @@ export const colorView = defineView(panel, {
           </s.Copy>
         ))}
       </s.Formats>
-      <s.Caption>Theme scale</s.Caption>
+      <s.Caption>
+        Theme scale
+        <s.Status>
+          {state.message || (opacity < 100
+            ? 'Contrast on white · Scale uses opaque colors'
+            : 'Click a value or shade to copy')}
+        </s.Status>
+      </s.Caption>
       <s.Ramp>
         {shades.map(({ step, paint }) => (
           <s.Copy id={step} key={step} content={paint}>
@@ -129,11 +136,6 @@ export const colorView = defineView(panel, {
           </s.Copy>
         ))}
       </s.Ramp>
-      <s.Status>
-        {state.message || (opacity < 100
-          ? 'Contrast on white · Scale uses opaque colors'
-          : 'Click a value or shade to copy')}
-      </s.Status>
     </s.Root>
   )
 })

@@ -11,6 +11,8 @@ function date(v: unknown) {
 }
 
 export const timestamp = {
+  id: 'timestamp',
+  types: ['string', 'number'],
   name: 'timestamp',
   accepts: v => !!date(v),
   detect: ({ key, value }) => typeof value === 'string' || /(?:time|date|At|_at|timestamp)$/i.test(String(key)),

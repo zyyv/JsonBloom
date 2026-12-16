@@ -12,6 +12,7 @@
     ],
     "published": true
   },
+  "code": "function activeNames(users){return users.filter(user=>user.active).map(user=>user.name);}",
   "colorSpaces": [
     "#40288C",
     "#7454F8",
@@ -2064,7 +2065,7 @@
   ],
   "contact": {
     "email": "studio@example.org",
-    "homepage": "https://example.org",
+    "homepage": "https://zyyv.dev",
     "avatar": "/cover.svg?avatar",
     "createdAt": "2025-03-04T05:10:30Z",
     "phone": null,

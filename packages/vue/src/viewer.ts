@@ -1,11 +1,12 @@
-import type { JsonNode, Options } from '@superjson/core'
+import type { JsonNode, Options, PluginEntry } from '@superjson/core'
 import type { IconMap } from '@superjson/ui'
 import type { Component, InjectionKey } from 'vue'
 import type { VuePlugin } from './plugins'
 import { inject } from 'vue'
 
 export interface ViewerProps extends Options {
-  plugins?: readonly VuePlugin[]
+  theme?: 'light' | 'dark'
+  plugins?: readonly PluginEntry<VuePlugin>[]
   builtins?: readonly VuePlugin[]
   icon?: IconMap
   data: unknown
@@ -13,12 +14,12 @@ export interface ViewerProps extends Options {
   iframeOrigins?: string[]
   expandDepth?: number
   showLineNumbers?: boolean
+  focusPath?: readonly number[]
+  onSelectNode?: (node: JsonNode) => void
   tableMaxHeight?: number
 }
 interface Viewer {
   props: ViewerProps
-  plugin: (node: JsonNode) => VuePlugin | undefined
-  renderer: (node: JsonNode) => Component | undefined
   show: (node: JsonNode, event: Event, image: boolean) => void
   hide: () => void
 }

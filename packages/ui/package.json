@@ -19,6 +19,7 @@
   "dependencies": {
     "@sekiso/core": "0.0.4",
     "@superjson/core": "workspace:*",
-    "@ui-sdk/core": "0.1.0-beta.17"
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "prettier": "^3.6.2"
   }
 }

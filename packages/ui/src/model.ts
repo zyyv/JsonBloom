@@ -1,19 +1,19 @@
-import type { JsonNode, Options, Plugin } from '@superjson/core'
+import type { JsonNode, Options, Plugin, PluginEntry } from '@superjson/core'
 import type { IconMap } from './icons'
-import { builtins, createInspector } from '@superjson/core'
+import { builtins, createInspector, definePlugin, plugins } from '@superjson/core'
 
 export interface Annotation {
   icon?: string
   text: string
   tone?: 'neutral' | 'success' | 'warning' | 'danger'
 }
-export interface ViewPlugin<I = string> extends Plugin {
+export type ViewPlugin<I = string> = Plugin & {
   icon?: I
   annotate?: (node: JsonNode) => Annotation | undefined
   inline?: (node: JsonNode) => boolean
 }
-export function defineViewPlugin<const T extends ViewPlugin>(plugin: T): T {
-  return plugin
+export function defineViewPlugin<const T extends ViewPlugin>(plugin: T) {
+  return definePlugin(plugin)
 }
 export interface ViewerOptions extends Options {
   icon?: IconMap
@@ -21,37 +21,50 @@ export interface ViewerOptions extends Options {
   iframeOrigins?: string[]
   expandDepth?: number
   showLineNumbers?: boolean
+  focusPath?: readonly number[]
+  onSelectNode?: (node: JsonNode) => void
   tableMaxHeight?: number
-  plugins?: readonly ViewPlugin<unknown>[]
+  plugins?: readonly PluginEntry<ViewPlugin<unknown>>[]
   builtins?: readonly ViewPlugin<unknown>[]
 }
-export interface NativePlugin extends ViewPlugin<unknown> {
+export type NativePlugin = ViewPlugin<unknown> & {
   renderer?: unknown
   valueView?: unknown
   panel?: unknown
   itemView?: unknown
 }
+export interface BranchState {
+  expanded?: boolean
+  preview?: boolean
+  limit?: number
+  formatted?: string
+  formatStatus?: 'pending' | 'failed' | 'visible'
+  copy?: { status: 'pending' | 'copied' | 'failed' }
+}
+
 export function createModel(props: ViewerOptions & { renderers?: Record<string, unknown> }) {
   const inspect = createInspector(props)
   const root = inspect(props.data)
-  const states = new Map<string, { expanded?: boolean, preview?: boolean, limit?: number }>()
+  const states = new Map<string, BranchState>()
   function plugin(node: JsonNode): NativePlugin | undefined {
-    return node.pluginName === undefined
+    return node.pluginId === undefined
       ? undefined
-      : inspect.getPlugin(node.pluginName)
+      : inspect.getPlugin(node.pluginId)
   }
   function renderer(node: JsonNode) {
     return props.renderers && Object.hasOwn(props.renderers, node.kind)
       ? props.renderers[node.kind]
       : plugin(node)?.renderer
   }
-  // Identity matters: a same-name user replacement must never inherit trusted link behavior.
+  // Identity matters: a same-ID user replacement must never inherit trusted link behavior.
   function builtin(node: JsonNode) {
-    return builtins.find(p => p === plugin(node))?.name
+    const current = plugin(node)
+    return current && builtins.find(p => p === current)?.id
   }
   return {
     root,
     states,
+    paletteEnabled: inspect.getPlugin('palette') === plugins.palette(),
     plugin,
     renderer,
     builtin,
@@ -62,6 +75,7 @@ export type Model = ReturnType<typeof createModel>
 export interface ViewInput {
   model: Model
   refresh: () => void
+  snippet?: JsonNode
   table?: { node: JsonNode, top: number, height: number }
 }
 export interface Preview {

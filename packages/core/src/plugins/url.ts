@@ -11,6 +11,8 @@ export function isLink(v: unknown): v is string {
 }
 
 export const url = {
+  id: 'url',
+  types: ['string'],
   name: 'url',
   accepts: isLink,
   detect: () => 50,

@@ -53,6 +53,8 @@ export function describeColor(source: string) {
 }
 
 export const color = {
+  id: 'color',
+  types: ['string'],
   name: 'color',
   accepts: isColor,
   detect: () => 100,

@@ -9,6 +9,8 @@ function isTable(v: unknown) {
 }
 
 export const table = {
+  id: 'table',
+  types: ['array'],
   name: 'table',
   accepts: isTable,
   detect: () => 80,

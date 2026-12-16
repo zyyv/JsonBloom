@@ -1,3 +1,4 @@
+import type { PluginOptions } from './define-plugin.js'
 import { builtins } from './plugins/index.js'
 
 export interface Context {
@@ -7,69 +8,109 @@ export interface Context {
   parent: Context | null
   type: 'string' | 'number' | 'boolean' | 'array' | 'object' | 'null'
 }
-export interface Plugin {
-  name: string
-  detect: (ctx: Context) => number | boolean
+export interface DetectionResult {
+  score: number
+  meta?: Record<string, unknown>
+}
+export type Plugin = ({ id: string, name?: string } | { id?: undefined, name: string }) & {
+  types?: readonly Context['type'][]
+  detect: (ctx: Context) => number | boolean | DetectionResult
   accepts?: (value: unknown) => boolean
   format?: (ctx: Context) => string
 }
-export interface Options {
-  plugins?: readonly Plugin[]
-  builtins?: readonly Plugin[]
-  rules?: Record<string, string | false>
-  disabled?: readonly string[]
+export function pluginId(plugin: Plugin) {
+  return plugin.id ?? plugin.name
 }
 
-export function definePlugin<const T extends Plugin>(plugin: T): T {
-  return plugin
+export type PluginEntry<T extends Plugin = Plugin>
+  = | (T & PluginOptions)
+    | { id: string, disabled: boolean, detect?: never }
+
+export interface Options {
+  plugins?: readonly PluginEntry[]
+  builtins?: readonly (Plugin & PluginOptions)[]
+  rules?: Record<string, string | false>
 }
+
+const builtinPlugins = new Set<Plugin>(builtins)
 
 export function createPluginRegistry(options: Options = {}) {
   const plugins = new Map<string, Plugin>()
-  const disabled = new Set(options.disabled)
-  // Insertion order also breaks score ties. A replacement owns the entire name.
-  for (const plugin of [
-    ...options.plugins ?? [],
-    ...options.builtins ?? builtins,
-  ]) {
-    if (!disabled.has(plugin.name) && !plugins.has(plugin.name))
-      plugins.set(plugin.name, plugin)
+  const disabled = new Set<string>()
+  const candidates: Plugin[] = []
+  const selected: Plugin[] = []
+  for (const entry of options.plugins ?? []) {
+    if (entry.disabled) {
+      disabled.add(entry.id ?? entry.name)
+    }
+    else if (entry.detect) {
+      const group = builtinPlugins.has(entry)
+        ? selected
+        : candidates
+      group.push(entry)
+    }
   }
-  const rules = Object.entries(options.rules ?? {}).map(([pattern, name]) => ({
+  function register(group: readonly Plugin[]) {
+    const active: Plugin[] = []
+    for (const plugin of group) {
+      const id = pluginId(plugin)
+      if (disabled.has(id) || plugins.has(id))
+        continue
+      plugins.set(id, plugin)
+      active.push(plugin)
+    }
+    return active
+  }
+  const userPlugins = register(candidates)
+  const preset = register([
+    ...selected,
+    ...(options.builtins ?? builtins).filter(plugin => !plugin.disabled),
+  ])
+  const rules = Object.entries(options.rules ?? {}).map(([pattern, id]) => ({
     parts: pattern.split('.'),
-    name,
+    id,
   })).sort((a, b) => a.parts.filter(k => k === '*').length - b.parts.filter(k => k === '*').length)
 
-  function resolve(ctx: Context) {
+  function resolveDetailed(ctx: Context) {
     const rule = rules.find(({ parts }) => parts.length === ctx.path.length && parts.every((k, i) => k === '*' || k === String(ctx.path[i])))
     if (rule) {
-      const forced = rule.name === false
+      const forced = rule.id === false
         ? undefined
-        : plugins.get(rule.name)
-      return forced?.accepts && !forced.accepts(ctx.value)
-        ? undefined
-        : forced
+        : plugins.get(rule.id)
+      if (!forced || (forced.types && !forced.types.includes(ctx.type)) || (forced.accepts && !forced.accepts(ctx.value)))
+        return
+      return { plugin: forced, meta: undefined }
     }
 
-    let winner: Plugin | undefined
+    return match(userPlugins, ctx) ?? match(preset, ctx)
+  }
+
+  function match(group: readonly Plugin[], ctx: Context) {
+    let winner: { plugin: Plugin, meta?: DetectionResult['meta'] } | undefined
     let best = 0
-    for (const plugin of plugins.values()) {
+    for (const plugin of group) {
+      if (plugin.types && !plugin.types.includes(ctx.type))
+        continue
       if (plugin.accepts && !plugin.accepts(ctx.value))
         continue
       const result = plugin.detect(ctx)
-      const score = result === true
+      const detection = typeof result === 'object'
+        ? result
+        : undefined
+      const score = detection?.score ?? (result === true
         ? 100
-        : Number(result)
+        : Number(result))
       if (score > best) {
         best = score
-        winner = plugin
+        winner = { plugin, meta: detection?.meta }
       }
     }
     return winner
   }
 
   return {
-    resolve,
-    get: (name: string) => plugins.get(name),
+    resolveDetailed,
+    resolve: (ctx: Context) => resolveDetailed(ctx)?.plugin,
+    get: (id: string) => plugins.get(id),
   }
 }

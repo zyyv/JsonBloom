@@ -46,7 +46,9 @@ it('avoids treating IDs, malformed functions and arbitrary CSS as color values',
     assert.equal(isColor(value), false, String(value))
   assert.equal(createInspector()(['red', 'not-a-color']).kind, 'array')
   assert.equal(createInspector({
-    disabled: ['color'],
+    plugins: [
+      { id: 'color', disabled: true },
+    ],
   })('red').kind, 'string')
   assert.equal(createInspector({
     rules: { id: 'color' },

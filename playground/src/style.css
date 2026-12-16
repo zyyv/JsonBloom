@@ -1,15 +1,15 @@
 body {
   margin: 0;
-  background: #f7f8fc;
-  color: #242436;
+  background: var(--sj-page);
+  color: var(--sj-ink);
   font: 14px system-ui,sans-serif;
 }
 header {
-  background: white;
-  border-bottom: 1px solid #e6e7ed;
+  background: var(--sj-panel);
+  border-bottom: 1px solid var(--sj-line);
 }
 main,nav {
-  max-width: 1120px;
+  max-width: 1340px;
   width: 92%;
   margin: auto;
 }
@@ -23,16 +23,16 @@ nav,.toolbar,h1,.switch,button,.logo {
 }
 nav {
   height: 68px;
-  color: #77798a;
+  color: var(--sj-secondary);
 }
 nav b {
   font-size: 20px;
   letter-spacing: -.8px;
-  color: #232436;
+  color: var(--sj-ink);
 }
 .logo {
-  background: #674ae8;
-  color: white;
+  background: var(--sj-halo);
+  color: var(--sj-page);
   border-radius: 10px;
   width: 35px;
   height: 35px;
@@ -40,7 +40,7 @@ nav b {
 }
 .divider {
   margin: 0 6px;
-  color: #cdced8;
+  color: var(--sj-guide);
   font-size: 19px;
 }
 button {
@@ -57,48 +57,53 @@ button {
   margin-left: auto;
 }
 .copy {
-  border: 1px solid #dedfe8;
-  color: #393b4e;
+  border: 1px solid var(--sj-line);
+  color: var(--sj-ink);
   box-shadow: 0 1px 2px #13142b08;
 }
-.copy:hover {
-  background: #f6f5ff;
+.theme-toggle {
+  padding: 9px;
+  color: var(--sj-halo);
+}
+.theme-toggle:hover, .copy:hover {
+  background: var(--sj-halo-bg);
 }
 .toolbar {
   margin: 32px 0 22px;
   gap: 13px;
-  color: #797e93;
+  color: var(--sj-secondary);
   font-size: 13px;
 }
 h1 {
   font-size: 22px;
   letter-spacing: -.7px;
-  color: #222435;
+  color: var(--sj-ink);
   margin: 0;
   font-weight: 630;
 }
 h1 svg {
-  color: #674ae8;
+  color: var(--sj-halo);
 }
 .switch {
-  background: #eaeaf2;
+  background: var(--sj-raised);
   border-radius: 10px;
   padding: 4px;
   gap: 2px;
 }
 .switch [aria-pressed=true] {
-  background: white;
+  background: var(--sj-panel);
   box-shadow: 0 1px 4px #18114218;
-  color: #593ecd;
+  color: var(--sj-halo);
 }
 main textarea {
-  display:block;box-sizing:border-box;width:100%;height:65vh;font:14px monospace;resize:vertical;
-  background: white;
+  color: var(--sj-ink);
+  display:block;box-sizing:border-box;width:100%;height:65vh;font:inherit;resize:vertical;
+  background: var(--sj-panel);
   border-radius: 12px;
   overflow: auto;
   padding: 20px;
   line-height: 1.6;
-  border: 1px solid #e3e3ed;
+  border: 1px solid var(--sj-line);
 }
 @media(max-width:600px) {
   .toolbar {
@@ -128,15 +133,64 @@ main textarea {
     font-size: 17px;
   }
 }
-main > .sj,.react-host > .sj {
-  border: 1px solid #e1e2ea;
+.preview > .sj,.react-host > .sj {
+  font-family: inherit;
+  font-size: inherit;
+  border: 1px solid var(--sj-line);
   border-radius: 12px;
 }
 button:disabled {opacity:.5;cursor:not-allowed}
-[role=alert]{color:#a02841}
+[role=alert]{color:var(--sj-afterglow)}
 @media(max-width:600px){
-  main > .sj,.react-host > .sj { font-size: 12px; padding: 12px 8px 12px 26px }
+  .preview > .sj,.react-host > .sj { padding: 12px 8px; padding-left: 26px }
+  .preview .sj.sj-numbered { padding-left: 8px }
   .switch svg { display: none }
 }
 
-@media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:10px 0}nav .switch{margin-left:0}.toolbar .switch{margin-left:auto}}
+@media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:10px 0}.toolbar .switch{margin-left:auto}}
+
+@media (max-width: 530px) {
+  .divider, .page-name { display: none }
+}
+@media (max-width: 425px) {
+  .copy span { display: none }
+  nav .theme-toggle { padding: 7px }
+  nav .switch button { padding: 6px }
+  nav { gap: 4px }
+}
+@media (max-width: 355px) {
+  nav b { display: none }
+}
+
+.workspace {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: row-reverse;
+  gap: 20px;
+}
+.preview {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+.toolbar h1 { min-width: 0; overflow-wrap: anywhere }
+.toolbar h1 svg { flex: none }
+.preview .sj-line[data-match=true] { background: var(--sj-halo-bg); box-shadow: inset 3px 0 var(--sj-halo) }
+.preview .sj .sj-node-menu {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font: bold 14px/1.4 system-ui;
+  color: var(--sj-halo);
+  opacity: 0;
+}
+.preview .sj-line:hover > .sj-node-menu, .preview .sj .sj-node-menu:focus-visible { opacity: 1 }
+.preview .sj .sj-node-menu:hover { background: var(--sj-halo-bg) }
+@media (hover: none) { .preview .sj .sj-node-menu { opacity: .8 } }

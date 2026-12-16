@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
 import process from 'node:process'
 import { chromium } from 'playwright-core'
 import { createServer, preview } from 'vite'
+
+async function checkBadge(locator) {
+  const offsets = await locator.evaluate((badge) => {
+    const center = (el) => {
+      const rect = el.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    }
+    return {
+      row: center(badge) - center(badge.closest('.sj-line, td')),
+      icon: center(badge.querySelector('svg')) - center(badge),
+    }
+  })
+  assert.ok(Math.abs(offsets.row) <= 0.5, `Badge offset: ${offsets.row}px`)
+  assert.equal(offsets.icon, 0)
+}
 
 async function test() {
   const server = process.env.TEST_DEV
@@ -14,7 +30,7 @@ async function test() {
   let browser
   try {
     browser = await chromium.launch({ executablePath: process.env.CHROME })
-    const page = await browser.newPage()
+    const page = await browser.newPage({ colorScheme: 'dark' })
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         value: {
@@ -25,6 +41,12 @@ async function test() {
       })
     })
     const errors = []
+    const formatterChunks = new Set()
+    page.on('request', (request) => {
+      const match = request.url().match(/\/assets\/(standalone|babel|estree|typescript|postcss|html|markdown|yaml)-/)
+      if (match)
+        formatterChunks.add(match[1])
+    })
     page.on('pageerror', (e) => {
       errors.push(e.message)
       console.error(e.message)
@@ -38,8 +60,12 @@ async function test() {
     page.setDefaultTimeout(4000)
     await page.goto(server.resolvedUrls.local[0])
     const button = name => page.getByRole('button', { name, exact: true })
+    await button('Switch to light mode').click()
+    await page.reload()
+    await button('Switch to dark mode').waitFor()
     const data = {
       workspace: {
+        code: 'function sum(a,b){return a+b;}',
         color: '#674ae8',
         tags: ['Vue', 'React'],
         status: 'Active',
@@ -56,6 +82,34 @@ async function test() {
     }
     for (const framework of ['Vue', 'React']) {
       await button(framework).click()
+      await button('Reset').click()
+      const viewer = page.locator('.sj')
+      await viewer.waitFor()
+      const fold = viewer.locator('.sj-fold[aria-expanded=true]').first()
+      const gutter = () => viewer.locator('.sj-line').first().evaluate(el =>
+        el.getBoundingClientRect().left - el.closest('.sj').getBoundingClientRect().left)
+      const expandedWidth = await gutter()
+      await fold.click()
+      assert.ok(await gutter() < expandedWidth)
+      const size = page.getByRole('slider', { name: 'Font size' })
+      await size.press('End')
+      assert.equal(await viewer.evaluate(el => getComputedStyle(el).fontSize), '24px')
+      const family = page.getByRole('combobox', { name: 'Font family' })
+      await family.selectOption({ label: 'Georgia' })
+      assert.match(await viewer.evaluate(el => getComputedStyle(el).fontFamily), /Georgia/)
+      assert.equal(await viewer.locator('.sj-line').count(), 1)
+      await button('Reset').click()
+      assert.equal(await viewer.evaluate(el => getComputedStyle(el).fontSize), '14px')
+      assert.match(await viewer.evaluate(el => getComputedStyle(el).fontFamily), /monospace/)
+      const collapsed = viewer.locator('.sj-fold').first()
+      await button('Switch to dark mode').click()
+      await page.locator('.sj[data-theme=dark]').waitFor()
+      assert.equal(await viewer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(26, 26, 26)')
+      assert.equal(await collapsed.getAttribute('aria-expanded'), 'false')
+      await collapsed.click()
+      await button('Switch to light mode').click()
+      await page.locator('.sj[data-theme=light]').waitFor()
+      assert.equal(await viewer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(242, 242, 240)')
       await button('Raw').click()
       const editor = page.getByRole('textbox')
       await editor.fill('{')
@@ -63,6 +117,31 @@ async function test() {
       await editor.fill(JSON.stringify(data))
       await button('Enhanced').click()
       await page.locator('.sj-badge').first().waitFor()
+      await checkBadge(page.locator('.sj-badge[data-tone=success]').first())
+      const code = page.locator('pre.sj-pre code')
+      assert.equal(await code.textContent(), data.workspace.code)
+      assert.equal(await page.locator('.sj-toolbar').count(), 0)
+      assert.equal(await page.locator('.sj-actions button svg').count(), 2)
+      if (framework === 'Vue')
+        assert.equal(formatterChunks.size, 0)
+      await button('Format').click()
+      await button('Origin').waitFor()
+      if (!process.env.TEST_DEV)
+        assert.deepEqual([...formatterChunks].sort(), ['babel', 'estree', 'standalone'])
+      assert.match(await code.textContent(), /\n {2}return a \+ b;/)
+      const copyPath = await button('Copy').locator('path').getAttribute('d')
+      await button('Copy').click()
+      assert.notEqual(await button('Copied').locator('path').getAttribute('d'), copyPath)
+      assert.equal(await page.evaluate(() => window.lastCopy), await code.textContent())
+      await button('Origin').click()
+      await button('Format').waitFor()
+      assert.equal(await code.textContent(), data.workspace.code)
+      await button('Copy').click()
+      await button('Copied').waitFor()
+      assert.equal(await page.evaluate(() => window.lastCopy), data.workspace.code)
+      assert.equal(await button('Copy').locator('path').getAttribute('d'), copyPath)
+      await button('Format').click()
+      assert.match(await code.textContent(), /\n {2}return a \+ b;/)
       assert.equal(await page.locator('.sj-toggle svg path').count(), 3)
       assert.equal(await page.locator('.sj-badge svg path').count(), 2)
       assert.equal(await page.locator('.sj a svg path').count(), 2)
@@ -79,9 +158,19 @@ async function test() {
         await page.keyboard.press('Escape')
         await page.locator('.sj-preview').waitFor({ state: 'detached' })
       }
+      const paletteToggle = page.getByRole('checkbox', { name: 'palette', exact: true })
+      await paletteToggle.uncheck()
+      const swatch = page.locator('span.sj-swatch').first()
+      await swatch.click()
+      assert.equal(await button('Inspect #674ae8').count(), 0)
+      assert.equal(await page.locator('.sj-color-popover').count(), 0)
+      assert.equal(await swatch.evaluate(el => getComputedStyle(el).outlineStyle), 'none')
+      assert.match(await swatch.evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(103, 74, 232\)/)
+      await paletteToggle.check()
       await button('Inspect #674ae8').click()
       const popup = page.locator('.sj-color-popover:popover-open')
       await popup.locator('[data-slot=colors-code]').first().waitFor()
+      await popup.locator('[data-slot=colors-caption] [data-slot=colors-status]').waitFor()
       assert.equal(await popup.locator('[data-slot=colors-ramp] button').count(), 11)
       await popup.locator('[data-slot=colors-formats] button').first().click()
       await popup.getByText('Copied #674AE8').waitFor()
@@ -116,11 +205,58 @@ async function test() {
       assert.equal(await page.locator('tr[data-index="999"]').evaluate(el => el.offsetHeight), 40)
       assert.ok(await page.locator('tbody tr[data-index]').count() <= 15)
       assert.equal(await page.locator('tr[data-index="999"] .sj-badge').textContent(), 'Pending')
+      await checkBadge(page.locator('tr[data-index="999"] .sj-badge'))
       await button('rows').click()
       await page.getByText('Show more · 30 of 1000').click()
       await page.getByText('Show more · 60 of 1000').waitFor()
+      const find = page.getByRole('searchbox')
+      await find.fill('999')
+      const match = viewer.locator('[data-match="true"]')
+      await match.getByText('999', { exact: true }).waitFor()
+      assert.ok(await viewer.locator('.sj-line').count() < 200)
+      await match.getByRole('button', { name: 'Copy options for id' }).click()
+      for (const [action, expected] of [
+        ['path', '$.rows[999].id'],
+        ['key', 'id'],
+        ['value', '999'],
+      ]) {
+        await button(`Copy ${action}`).click()
+        await page.getByText(`Copied ${action}`, { exact: true }).waitFor()
+        assert.equal(await page.evaluate(() => window.lastCopy), expected)
+      }
+      await button('Close').click()
+      await find.fill('Pending')
+      await match.getByText('"Pending"', { exact: true }).waitFor()
+      await button('Next match').click()
+      await page.getByText('2/1000', { exact: true }).waitFor()
+      await button('Collapse all').click()
+      await viewer.locator('.sj-fold[aria-expanded=false]').first().waitFor()
+      assert.equal(await viewer.locator('.sj-line').count(), 1)
+      await page.getByRole('switch', { name: 'Line numbers' }).click()
+      assert.equal(await viewer.locator('.sj-line').count(), 1)
+      await button('Expand all').click()
+      await viewer.getByText('"Pending"', { exact: true }).first().waitFor()
+      await button('Reset').click()
       process.stdout.write(`${framework} passed\n`)
     }
+    await page.locator('main').evaluate((main) => {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['{"imported": 42}'], 'dropped.json'))
+      main.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true }))
+    })
+    await page.getByText('dropped.json').waitFor()
+    await page.getByText('42', { exact: true }).waitFor()
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'large.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(Array.from({ length: 6000 }, (_, i) => i))),
+    })
+    await page.getByText('large.json').waitFor()
+    await page.getByRole('searchbox').fill('5999')
+    await page.locator('[data-match="true"]').getByText('5999', { exact: true }).waitFor()
+    await button('Raw').click()
+    await page.getByRole('textbox').fill('{\n"x": }')
+    await page.getByRole('alert').filter({ hasText: 'Line 2, column 6' }).waitFor()
     assert.deepEqual(errors, [])
   }
   finally {

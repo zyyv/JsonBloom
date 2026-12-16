@@ -16,9 +16,13 @@ it('shares annotated values, escaped literals and rules across SSR adapters', as
     annotate: node => ({ text: node.text, tone: 'success' }),
   })
   const props = {
-    plugins: [status],
+    plugins: [
+      status(),
+      { id: 'email', disabled: true },
+    ],
     data: {
       state: '<script>',
+      email: 'user@example.org',
       skip: '#abc',
       tags: ['red', 'blue'],
       colors: ['#000', '#fff'],
@@ -34,7 +38,7 @@ it('shares annotated values, escaped literals and rules across SSR adapters', as
   ]) {
     assert.match(html, /data-tone="success"/)
     assert.match(html, /&lt;script&gt;/)
-    assert.doesNotMatch(html, /<script>|<iframe|<img/)
+    assert.doesNotMatch(html, /<script>|<iframe|<img|mailto:/)
     assert.equal(html.match(/class="sj-swatch"/g)?.length, 2)
     assert.equal(html.match(/class="sj-tag"/g)?.length, 2)
     assert.match(html, /href="https:\/\/example.org"/)
@@ -48,7 +52,9 @@ it('uses React components for native hooks and explicit overrides', () => {
   })
   const props = {
     data: 'javascript:alert(1)',
-    plugins: [plugin],
+    plugins: [
+      plugin(),
+    ],
   }
   const html = reactHtml(createElement(ReactJson, props))
   assert.doesNotMatch(html, /href=/)
@@ -75,13 +81,17 @@ it('keeps large branches lazy and instances independent', () => {
   })
   const html = reactHtml(createElement(ReactJson, {
     data: rows,
-    plugins: [plugin],
+    plugins: [
+      plugin(),
+    ],
   }))
   assert.match(html, /Show more · 30 of 100000/)
   assert.equal(calls, 30)
   const collapsed = reactHtml(createElement(ReactJson, {
     data: { rows },
-    plugins: [plugin],
+    plugins: [
+      plugin(),
+    ],
   }))
   assert.match(collapsed, /100000 items/)
   assert.doesNotMatch(collapsed, /<table/)
@@ -102,7 +112,9 @@ it('renders local paths, instance overrides and plugin icons in both frameworks'
       email: 'a@example.org',
       image: 'https://example.org/a.png',
     },
-    plugins: [plugin],
+    plugins: [
+      plugin(),
+    ],
     icon: {
       chart: 'M4 5L6 7',
       fold: false,
@@ -121,4 +133,36 @@ it('renders local paths, instance overrides and plugin icons in both frameworks'
     assert.match(html, /d="M4 5L6 7"/)
     assert.match(html, /d="M2 3L4 5"/)
   }
+})
+
+it('renders malformed email-like text safely in both adapters', async () => {
+  const data = { email: 'x\uD800@example.org', image: 'https://example.com/@user/avatar.jpg' }
+  for (const html of [
+    reactHtml(createElement(ReactJson, { data })),
+    await vueHtml(createSSRApp({
+      render: () => h(VueJson, { data }),
+    })),
+  ]) {
+    assert.doesNotMatch(html, /mailto:/)
+    assert.ok(html.includes(data.image))
+  }
+})
+
+it('preserves the client boundary on the built React entry', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const entry = await readFile(new URL('../packages/react/dist/index.js', import.meta.url), 'utf8')
+  assert.match(entry, /^["']use client["']/)
+})
+
+it('bounds automatic expansion for deeply nested data', () => {
+  let data: unknown = 1
+  for (let i = 0; i < 10000; i++)
+    data = { nested: data }
+  const html = reactHtml(createElement(ReactJson, {
+    data,
+    expandDepth: Infinity,
+    focusPath: Array.from<number>({ length: 10000 }).fill(0),
+  }))
+  assert.match(html, /Match below automatic expansion limit/)
+  assert.ok(html.length < 200000)
 })

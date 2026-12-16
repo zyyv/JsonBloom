@@ -7,12 +7,17 @@ import { createApp } from '@sekiso/core/app'
 import { createI18n } from '@sekiso/core/i18n'
 import { defineTheme } from '@sekiso/core/theme'
 import { defineView, input, Outlet } from '@sekiso/core/view'
-import { rowWindow, tableRows } from '@superjson/core'
 import { definePrimitive } from '@ui-sdk/core'
 import { resolveIcon } from './icons'
+import { createScalar } from './scalar'
+import { renderSnippet } from './snippet'
+import { renderTable } from './table'
 
 export function createViewerApp() {
   const slots = Object.fromEntries([
+    'snippet',
+    'actions',
+    'pre',
     'branch',
     'line',
     'key',
@@ -21,6 +26,7 @@ export function createViewerApp() {
     'hint',
     'tag',
     'panel',
+    'swatch',
     'string',
     'number',
     'boolean',
@@ -63,113 +69,53 @@ const primitive = definePrimitive({
     }),
   }),
 })
+const parts = {
+  root: 'div',
+  snippet: 'div',
+  actions: 'div',
+  pre: 'pre',
+  code: 'code',
+  branch: 'div',
+  line: 'div',
+  key: 'span',
+  punctuation: 'span',
+  children: 'div',
+  hint: 'span',
+  tag: 'span',
+  panel: 'div',
+  swatch: 'span',
+  string: 'span',
+  number: 'span',
+  boolean: 'span',
+  null: 'span',
+  badge: 'span',
+  grid: 'table',
+  header: 'thead',
+  row: 'tr',
+  title: 'th',
+  body: 'tbody',
+  cell: 'td',
+  text: 'div',
+  spacer: 'td',
+} as const
+export type Parts = Parameters<Parameters<typeof defineView<typeof primitive, typeof parts, ViewInput>>[2]>[1]
+
 export const viewer = defineView(primitive, {
   input: input<ViewInput>(),
-  parts: {
-    root: 'div',
-    branch: 'div',
-    line: 'div',
-    key: 'span',
-    punctuation: 'span',
-    children: 'div',
-    hint: 'span',
-    tag: 'span',
-    panel: 'div',
-    string: 'span',
-    number: 'span',
-    boolean: 'span',
-    null: 'span',
-    badge: 'span',
-    grid: 'table',
-    header: 'thead',
-    row: 'tr',
-    title: 'th',
-    body: 'tbody',
-    cell: 'td',
-    text: 'div',
-    spacer: 'td',
-  },
-}, ({ input: { model, refresh, table } }, s) => {
-  function extra(node: JsonNode) {
-    const component = model.renderer(node)
-    if (component)
-      return <Outlet name="native" component={component} node={node} />
-    const badge = model.plugin(node)?.annotate?.(node)
-    if (badge) {
-      const icon = badge.icon ?? model.plugin(node)?.icon
-      return (
-        <s.Badge data={{ tone: badge.tone }}>
-          {!!icon && <Outlet name="icon" icon={icon} />}
-          {badge.text}
-        </s.Badge>
-      )
-    }
-    if (model.builtin(node) === 'timestamp')
-      return <s.Hint>{node.text}</s.Hint>
-  }
-
-  function scalar(node: JsonNode, literal: boolean, item?: unknown): KNode {
-    const text = literal
-      ? JSON.stringify(node.value)
-      : node.text
-    if (item)
-      return <Outlet name="native" component={item} node={node} />
-    const component = model.plugin(node)?.valueView
-    const kind = model.builtin(node)
-    const hint = extra(node)
-    if (!literal && hint)
-      return hint
-    function content() {
-      if (component)
-        return <Outlet name="native" component={component} node={node} text={text} />
-      if (kind === 'image' || kind === 'url' || kind === 'email')
-        return <Outlet name="link" node={node} text={text} kind={kind} />
-      if (kind === 'color')
-        return <Outlet name="color" node={node} text={text} />
-      if (node.type === 'number')
-        return <s.Number>{text}</s.Number>
-      if (node.type === 'boolean')
-        return <s.Boolean>{text}</s.Boolean>
-      if (node.type === 'null')
-        return <s.Null>{text}</s.Null>
-      return <s.String>{text}</s.String>
-    }
-    return (
-      <>
-        {content()}
-        {hint}
-      </>
-    )
-  }
-
-  if (table) {
-    const { node, top, height } = table
-    const columns = Object.keys((node.value as object[])[0])
-    const { start, end, before, after } = rowWindow(node.count, top, height - 40, 40)
-    const rows = tableRows(node.children(start, end - start), columns)
-    const pad = (size: number, key: string) => size > 0 && <s.Row key={key} position={0}><s.Spacer vars={{ gap: `${size}px` }} /></s.Row>
-    return (
-      <s.Grid total={node.count} vars={{ width: `${columns.length * 164}px` }}>
-        <s.Header><s.Row position={1}>{columns.map(k => <s.Title key={k} column={k}>{k}</s.Title>)}</s.Row></s.Header>
-        <s.Body>
-          {pad(before, 'before')}
-          {rows.map((row, i) => (
-            <s.Row position={start + i + 2} key={start + i} data={{ index: start + i }}>
-              {row.map(cell => <s.Cell key={String(cell.key)}><s.Text full={cell.text}>{scalar(cell, false)}</s.Text></s.Cell>)}
-            </s.Row>
-          ))}
-          {pad(after, 'after')}
-        </s.Body>
-      </s.Grid>
-    )
-  }
-
-  function branch(node: JsonNode, comma = false): KNode {
+  parts,
+}, ({ input: { model, refresh, table, snippet } }, s) => {
+  if (table)
+    return renderTable(model, table, s)
+  if (snippet)
+    return renderSnippet(model, snippet, refresh, s)
+  const { scalar, extra } = createScalar(model, s)
+  let lineCount = 0
+  function branch(node: JsonNode, comma = false, tracking = false): KNode {
     const path = JSON.stringify(node.path)
     const state = model.states.get(path) ?? {}
     function change(next: typeof state) {
       model.states.set(path, {
-        ...state,
+        ...model.states.get(path),
         ...next,
       })
       refresh()
@@ -178,19 +124,39 @@ export const viewer = defineView(primitive, {
     const group = array || node.type === 'object'
     const plugin = model.plugin(node)
     const kind = model.builtin(node)
-    const limit = state.limit ?? 30
-    const compact = plugin?.inline?.(node) ?? ((kind === 'tags' || kind === 'palette') && node.count <= 12)
-    const inline = array && node.count <= limit && compact && node.children().every(c => c.type !== 'array' && c.type !== 'object')
     const depth = node.path.length
-    const open = state.expanded ?? (model.props.expandDepth === undefined
+    const focus = tracking ? model.props.focusPath : undefined
+    const target = depth < 64
+      ? focus?.[depth]
+      : undefined
+    const selected = focus !== undefined && (focus.length === depth || depth === 64)
+    const limit = state.limit ?? 30
+    // Jump directly to distant matches without mounting the entire prefix.
+    const start = target !== undefined && target >= limit
+      ? target - (target % 30)
+      : 0
+    const end = Math.min(node.count, start + limit)
+    const compact = plugin?.inline?.(node) ?? ((kind === 'tags' || kind === 'palette') && node.count <= 12)
+    const inline = target === undefined && array && node.count <= limit && compact && node.children().every(c => c.type !== 'array' && c.type !== 'object')
+    const open = target !== undefined || (state.expanded ?? (model.props.expandDepth === undefined
       ? inline || !depth || (depth === 1 && !array)
-      : depth <= model.props.expandDepth)
+      : depth <= Math.min(model.props.expandDepth, 64) && lineCount < 2000))
     const panel = plugin?.panel || kind === 'table' || kind === 'chart' || kind === 'palette'
     const close = (array ? ']' : '}') + (comma ? ',' : '')
-    const visible = group && open && node.count > 0
+    const multiline = group && open && node.count > 0 && !inline
+    lineCount += multiline ? 2 : 1
+    const children = multiline
+      ? node.children(start, end - start).map((child, i) => branch(child, start + i < node.count - 1, start + i === target))
+      : null
+    const vars = depth
+      ? { 'sj-depth': depth }
+      : { 'sj-depth': depth, 'sj-digits': String(lineCount).length }
     return (
-      <s.Branch key={path} vars={{ 'sj-depth': depth }}>
-        <s.Line>
+      <s.Branch key={path} vars={vars}>
+        <s.Line data={{
+          match: selected ? 'true' : undefined,
+        }}
+        >
           {!!node.count && <Outlet name="button" action="fold" icon={resolveIcon(model.props.icon, 'fold')} expanded={open} title={String(node.key ?? 'root')} run={() => change({ expanded: !open })} />}
           {typeof node.key === 'string' && (
             <s.Key>
@@ -211,12 +177,14 @@ export const viewer = defineView(primitive, {
                         : scalar(child, true, plugin?.itemView)}
                     </>
                   ))}
-                  {(!visible || inline) && close}
+                  {!multiline && close}
                 </>
               )
             : (
                 <>
-                  {scalar(node, true)}
+                  {kind === 'code' && !model.renderer(node)
+                    ? <Outlet name="snippet" node={node} />
+                    : scalar(node, true)}
                   {comma ? ',' : ''}
                 </>
               )}
@@ -233,6 +201,8 @@ export const viewer = defineView(primitive, {
             />
           )}
           {group && extra(node)}
+          {selected && focus.length > depth && <s.Hint>Match below automatic expansion limit</s.Hint>}
+          {model.props.onSelectNode && <Outlet name="button" action="node-menu" title={`Copy options for ${node.key ?? 'root'}`} text="···" run={() => model.props.onSelectNode?.(node)} />}
         </s.Line>
         {!!panel && state.preview && (
           <s.Panel>
@@ -250,11 +220,12 @@ export const viewer = defineView(primitive, {
                 )}
           </s.Panel>
         )}
-        {visible && !inline && (
+        {multiline && (
           <>
             <s.Children>
-              {node.children(0, limit).map((child, i) => branch(child, i < node.count - 1))}
-              {limit < node.count && <Outlet name="button" action="summary" text={`Show more · ${limit} of ${node.count}`} run={() => change({ limit: limit + 30 })} />}
+              {start > 0 && <s.Hint>{`… ${start} earlier`}</s.Hint>}
+              {children}
+              {end < node.count && <Outlet name="button" action="summary" text={`Show more · ${end} of ${node.count}`} run={() => change({ limit: limit + 30 })} />}
             </s.Children>
             <s.Line>{close}</s.Line>
           </>
@@ -262,5 +233,5 @@ export const viewer = defineView(primitive, {
       </s.Branch>
     )
   }
-  return branch(model.root)
+  return branch(model.root, false, true)
 })

@@ -4,7 +4,7 @@ SuperJson keeps JSON syntax visible, with inline color swatches, tag badges and 
 
 ## Run locally
 
-Use Node 22.12+ and pnpm 10.
+Use Node 26 and pnpm 12.29.0 (pinned in `package.json`).
 
 ```sh
 pnpm install
@@ -12,6 +12,14 @@ pnpm play
 ```
 
 Choose Vue or React in the header. Edit JSON under **Raw**, then choose **Enhanced**. Both adapters read the same document. Invalid JSON keeps the last valid preview and disables Enhanced until corrected. The playground imports workspace sources with Vite aliases. Edit `playground/src/sample.json` to change the fixture. The app resolves preview paths against the local origin.
+
+### Explore a document
+
+Use **Open JSON** or drop a file on the workspace. Raw edits are checked after 180 ms of inactivity. **Enhanced** validates immediately and commits the parsed document. Parse errors display a line and column.
+
+Search keys and scalar values with **Find keys or values**. Enter and Shift+Enter move between matching rows. Escape clears the search and restores the previous tree view. Matches beyond the current page open directly at the relevant window. Use **Expand all** or **Collapse all** to reset the tree. Expansion respects pagination and stops automatically opening branches after 2,000 lines or 64 levels. For deeper matches, the viewer highlights the ancestor at the limit.
+
+Hover a row or tab to its **···** button to copy its JSON value, key or JSONPath. On touch devices these controls stay visible. A string value includes its JSON quotes. Paths use brackets for indices and keys containing punctuation.
 
 ## Packages
 
@@ -58,7 +66,7 @@ export function Inspector() {
 }
 ```
 
-Pass parsed JSON. Replace the data object when editing it. The viewer keeps folding and panel state per instance and resets it when its model is replaced. Keep plugin arrays and rules stable between React renders. In server-component apps create plugin functions in a client module.
+Pass parsed JSON. Replace the data object when editing it. The viewer keeps folding and panel state per instance and resets it when its model is replaced. Changing line numbers, theme, icons, search focus or table height preserves folding and panels in both adapters. Keep plugin arrays and rules stable between React renders. In server-component apps create plugin functions in a client module.
 
 ## SVG icons
 
@@ -72,13 +80,15 @@ The Vue and React viewers use local SVG paths with a 24 × 24 viewBox and curren
 <SuperJson data={data} icon={{ chart: 'M3 19L10 9L15 14L21 4', email: false }} />
 ```
 
+Built-in SVGs live in [icons](packages/ui/src/icons). Code blocks show the original source first. A floating button switches between Format and Origin. The first Format click loads Prettier and the required parser plugins on demand. Copy writes the visible version to the clipboard and shows a checkmark on success.
+
 Both adapters export `icons` and `IconMap`. A shared plugin can set `icon: icons.chart` for its annotation or panel toggle. An annotation can also provide its own `icon` per value. Native plugins still accept framework components. Use path data only, without SVG markup.
 
 Try changing `"icon": "palette"` to `"icon": "table"` in the playground. Its [example plugin](playground/src/plugins.ts) looks up known local names and leaves other values as ordinary JSON. The viewer never treats JSON strings as SVG markup.
 
 ## Inspect colors
 
-Click or focus a color swatch and press Enter to inspect a value. Escape or a click outside dismisses the popover. Choose **Palette** beside an array and select a color to compare values without changing the JSON. Long palettes load 32 entries at a time.
+The `color` plugin shows a static swatch beside each color value. With `palette` enabled, click the swatch or focus it and press Enter to inspect the color. Escape or a click outside dismisses the popover. Choose **Palette** beside an array and select a color to compare values without changing the JSON. Long palettes load 32 entries at a time.
 
 The [color plugin](packages/core/src/plugins/color.ts) uses [magic-color](https://github.com/zyyv/magic-color) 2.4.0. It recognizes CSS color names, HEX with a leading #, RGB, HSL, HSB, Lab, LCH, OKLab and OKLCH strings supported by that parser. Bare hex-like identifiers are left alone. Named colors in a tags field keep the tag layout.
 
@@ -91,40 +101,67 @@ Try editing `workspace.themeColor` or `colorSpaces` in the playground. Swatch bu
 
 ## Recognition
 
-Call `createInspector(options)(data)` on parsed JSON. Use `node.children(offset, limit)` to materialize a range. Array recognition checks the full array for consistency. Only the requested rows become nodes.
+Call `createInspector(options)(data)` on parsed JSON. Use `node.children(offset, limit)` to materialize a range. Array recognition checks the full array for consistency. Only the requested rows become nodes. Each inspection caches up to 4,096 child nodes. Treat nodes and data as immutable. Inspect a new root after editing data and keep detectors pure.
 
-Built-ins recognize colors, HTTP(S) links and images, email, ISO timestamps, timestamp-like numeric fields, tags, palettes, numeric series and uniform flat records. Expand mixed structures recursively.
+Both viewers accept an optional `focusPath` array of zero-based child positions and an `onSelectNode(node)` callback to enable the row menu button. Child positions follow `Object.keys` order for objects. The callback receives the original key-based `node.path`.
 
-- `plugins` adds detectors returning a score or boolean. True scores 100. Higher scores win and user plugins win ties with built-ins.
-- `rules` maps dot paths to plugin names or false. A wildcard matches one segment. More specific paths win. Forced plugins must still pass their shape checks.
-- `disabled` excludes plugin names. `renderers` maps a semantic name to a framework component receiving a node prop. See the status badge in the playground.
+Built-ins recognize code snippets, colors, HTTP(S) links and images, email, ISO timestamps, timestamp-like numeric fields, tags, palettes, numeric series and uniform flat records. Expand mixed structures recursively.
+
+- `plugins` adds detectors returning a score, boolean or `{ score, meta }`. The winning metadata is available on `node.meta`. Optional `types` restricts the plugin to specific JSON types. True scores 100. User plugins run first. Built-ins run only if no user plugin matches.
+- `rules` maps dot paths to plugin IDs or false. A wildcard matches one segment. More specific paths win. Forced plugins must still pass their shape checks.
+- `renderers` maps a plugin ID to a framework component receiving a node prop. See the status badge in the playground.
 - `iframeOrigins` allows exact trusted origins for sandboxed link previews. The default list is empty. Image previews load on hover or focus. Disable the image plugin for untrusted remote images.
 
 ## Plugins
 
-The [Core catalog](packages/core/src/plugins/index.ts) lists nine built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers two additional user plugins.
+The [Core catalog](packages/core/src/plugins/index.ts) lists ten built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers two additional user plugins.
 
 | Plugin | Source | Recognizes and displays |
 | --- | --- | --- |
-| [color](packages/core/src/plugins/color.ts) | Built-in | Color swatch with formats, contrast and theme shades |
+| [color](packages/core/src/plugins/color.ts) | Built-in | Inline color swatch |
 | [image](packages/core/src/plugins/image.ts) | Built-in | HTTP(S) image URL with a hover preview |
 | [url](packages/core/src/plugins/url.ts) | Built-in | HTTP(S) link with an optional trusted preview |
 | [email](packages/core/src/plugins/email.ts) | Built-in | Email address as a mail link |
+| [code](packages/core/src/plugins/code.ts) | Built-in | Escaped `<pre><code>` with Flourite-assisted detection and optional Prettier formatting for JavaScript, TypeScript, JSON, HTML, CSS, Markdown and YAML. Other detected languages and snippets over 100,000 characters remain copyable as source |
 | [timestamp](packages/core/src/plugins/timestamp.ts) | Built-in | ISO date-time or timestamp field with a UTC hint |
 | [tags](packages/core/src/plugins/tags.ts) | Built-in | String arrays in tag-like fields with inline badges for short lists |
-| [palette](packages/core/src/plugins/palette.ts) | Built-in | Mixed-format color array with a selectable palette |
+| [palette](packages/core/src/plugins/palette.ts) | Built-in | Interactive swatches and a selectable palette for color arrays |
 | [chart](packages/core/src/plugins/chart.ts) | Built-in | Two or more finite numbers as a line chart |
 | [table](packages/core/src/plugins/table.ts) | Built-in | Flat records with matching keys as a virtualized table |
 | [icon](playground/src/plugins.ts) | Playground only | Named local SVG preview |
 | [status](playground/src/plugins.ts) | Playground only | Status field with a badge |
 
-Access an individual detector by name or use the full preset.
+Access an individual detector by ID or use the full preset.
 
 ```ts
 import { createInspector, plugins } from '@superjson/core'
 
-const inspect = createInspector({ builtins: [plugins.color, plugins.palette] })
+const inspect = createInspector({ builtins: [plugins.color(), plugins.palette()] })
 ```
+
+### Disable and replace built-ins
+
+Pass the same options to Core, Vue or React. Use an existing ID to replace a plugin or a new ID to add one. Older plugins can still use `name` when `id` is absent. `node.pluginName` remains an alias for `node.pluginId`.
+
+```ts
+import { createInspector, definePlugin, plugins } from '@superjson/core'
+
+const timestamp = definePlugin({
+  id: 'timestamp',
+  detect: ({ key, value }) => key === 'createdAt' && typeof value === 'number',
+  format: ({ value }) => new Date(Number(value) * 1000).toUTCString(),
+})
+
+const inspect = createInspector({
+  plugins: [
+    plugins.color(),
+    plugins.image({ disabled: true }),
+    timestamp(),
+  ],
+})
+```
+
+Call each factory when building the array. All factories accept `{ disabled: boolean }`. The shorthand `{ id: 'image', disabled: true }` also works. Listing a built-in in `plugins` keeps it below user plugins and leaves the rest of the default preset enabled. Use `builtins: []` to start with an empty preset.
 
 ### Share a plugin across Vue and React
 
@@ -132,7 +169,7 @@ const inspect = createInspector({ builtins: [plugins.color, plugins.palette] })
 import { defineViewPlugin } from '@superjson/ui'
 
 export const status = defineViewPlugin({
-  name: 'status',
+  id: 'status',
   accepts: value => typeof value === 'string',
   detect: ({ key }) => key === 'status',
   annotate: node => ({
@@ -142,7 +179,7 @@ export const status = defineViewPlugin({
 })
 ```
 
-Pass the same array of plugins to either component. Vue accepts `:plugins="[status]"` and React accepts `plugins={[status]}`. The [playground plugin](playground/src/plugins.ts) is a working example. Both adapters re-export `defineViewPlugin`. An annotation follows the literal in a tree and supplies the cell content in a table. Its text is escaped. Return undefined to omit it. Tones are `neutral`, `success`, `warning` and `danger`. Use `inline(node)` to request compact scalar arrays.
+Pass the same array of plugins to either component. Vue accepts `:plugins="[status()]"` and React accepts `plugins={[status()]}`. The [playground plugin](playground/src/plugins.ts) is a working example. Both adapters re-export `defineViewPlugin`. An annotation follows the literal in a tree and supplies the cell content in a table. Its text is escaped. Return undefined to omit it. Tones are `neutral`, `success`, `warning` and `danger`. Use `inline(node)` to request compact scalar arrays.
 
 ### Framework-specific components
 
@@ -150,7 +187,7 @@ Pass the same array of plugins to either component. Vue accepts `:plugins="[stat
 import { defineReactPlugin, type NodeProps } from '@superjson/react'
 
 export const status = defineReactPlugin({
-  name: 'status',
+  id: 'status',
   detect: ({ key }) => key === 'status',
   renderer: ({ node }: NodeProps) => <strong>{node.text}</strong>,
 })
@@ -164,7 +201,7 @@ import { defineVuePlugin, type NodeProps, SuperJson } from '@superjson/vue'
 import { h } from 'vue'
 
 const status = defineVuePlugin({
-  name: 'status',
+  id: 'status',
   accepts: value => typeof value === 'string',
   detect: ({ key }) => key === 'status',
   format: ({ value }) => String(value).toUpperCase(),
@@ -173,24 +210,24 @@ const status = defineVuePlugin({
 </script>
 
 <template>
-  <SuperJson :data="{ status: 'ready' }" :plugins="[status]" />
+  <SuperJson :data="{ status: 'ready' }" :plugins="[status()]" />
 </template>
 ```
 
 ### Resolution order
 
-1. Register user plugins first, followed by the default preset. The first definition of a name owns all its hooks and views. A same-name replacement removes the original even when the replacement declines a value.
-2. Exclude every name in `disabled`. Pass `builtins: []` for user plugins only. To select a subset, filter `builtins` from Core or `vueBuiltins` from Vue and pass the result as `builtins`.
-3. Apply the most specific matching rule. A named rule bypasses `detect` and still checks `accepts`. A false rule, missing plugin or rejected shape leaves the node unclassified.
-4. Otherwise, evaluate eligible detectors. The highest positive score wins, with ties going to the first registered plugin. Only the winner formats `node.text`. The original data remains available as `node.value`.
+1. Register user plugins first, followed by the default preset. The first definition of an ID owns all its hooks and views. A same-ID replacement removes the original even when the replacement declines a value.
+2. An entry with `disabled: true` excludes that ID from both groups regardless of order. A toggle with `disabled: false` leaves registration unchanged. Pass `builtins: []` for user plugins only. To select a subset, filter `builtins` from Core or `vueBuiltins` from Vue and pass the result as `builtins`.
+3. Apply the most specific matching rule. A named rule bypasses `detect` and still checks `types` and `accepts`. A false rule, missing plugin or rejected shape leaves the node unclassified.
+4. Otherwise, evaluate eligible detectors. Within each group the highest positive score wins, with ties going to the first registered plugin. Only the winner formats `node.text`. The original data remains available as `node.value`.
 
-Use `createPluginRegistry(options)` for standalone `get(name)` and `resolve(context)` calls. An inspector exposes `getPlugin(name)`. The selected name is available as `node.pluginName`, while `node.kind` falls back to the JSON type.
+Use `createPluginRegistry(options)` for standalone `get(id)` and `resolve(context)` calls. An inspector exposes `getPlugin(id)`. The selected ID is available as `node.pluginId`, while `node.kind` falls back to the JSON type.
 
 ### Native views
 
 | Hook | Behavior |
 | --- | --- |
-| `renderer` | Adds a component beside the JSON literal or supplies the table cell. An explicit `renderers[name]` takes precedence. |
+| `renderer` | Adds a component beside the JSON literal or supplies the table cell. An explicit `renderers[id]` takes precedence. |
 | `valueView` | Renders a scalar with props `{ node, text }`. The tree supplies escaped JSON syntax and tables supply formatted text. |
 | `panel`, `icon` | Adds a preview toggle to the branch. The panel mounts when opened. The icon is optional. |
 | `inline(node)`, `itemView` | Lays out scalar arrays inline when all items fit the current render limit. The optional item component receives each child node. |
@@ -204,11 +241,14 @@ Build all four packages before running the SSR and plugin tests. Browser tests u
 ```sh
 pnpm build
 pnpm test
+pnpm run bench
 pnpm typecheck
 pnpm lint
 pnpm build:play
 pnpm test:browser
 ```
+
+The benchmark measures first inspection, the median of 25 repeated reads and 100 overlapping table windows for 10,000, 100,000 and 1,000,000 rows. It excludes browser layout and paint. CI checks the cache and row results and reports timings without enforcing hardware-dependent thresholds.
 
 Use `TEST_DEV=1 pnpm test:browser` to test the development server. Keep `@ui-sdk/core` external in all package builds so the primitive and the adapters share one runtime store.
 
@@ -222,15 +262,17 @@ Use `TEST_DEV=1 pnpm test:browser` to test the development server. Keep `@ui-sdk
 
 ### Shared styles
 
-Scope CSS custom properties to an ancestor of the viewer. Both adapters use these defaults.
+Vue and React accept `theme="light"` (Daybreak) or `theme="dark"` (Starfield) from [Cosmofi](https://cosmofi.iki.moe/). Omit `theme` to inherit the CSS `color-scheme`. Set `color-scheme: light dark` on the page to follow the system.
+
+Override individual colors on the viewer or an ancestor. These are the Daybreak defaults.
 
 ```css
 .inspector {
-  --sj-accent: #674ae8;
-  --sj-surface: #fff;
-  --sj-foreground: #44495e;
-  --sj-key: #364aad;
-  --sj-string: #097454;
-  --sj-number: #b35412;
+  --sj-accent: #696685;
+  --sj-surface: #f2f2f0;
+  --sj-foreground: #535248;
+  --sj-key: #535248;
+  --sj-string: #6a7038;
+  --sj-number: #8d6135;
 }
 ```
