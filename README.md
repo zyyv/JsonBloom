@@ -4,7 +4,7 @@ JsonBloom keeps JSON syntax visible, with inline color swatches, tag badges and 
 
 [Website](https://json.zyyv.dev/) · [Open the playground](https://json.zyyv.dev/play)
 
-Cloudflare Pages builds the `jsonbloom` project on every push to `main`. It runs `pnpm run build:play` from the repository root and publishes `playground/dist` after a successful build.
+Cloudflare Pages builds the `jsonbloom` project on every push to `main`. It builds the workspace packages with `pnpm run build`, then runs `pnpm run build:play` from the repository root and publishes `playground/dist` after a successful build.
 
 ## Run locally
 
