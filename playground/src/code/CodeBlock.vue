@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { highlight } from './highlight'
-import { icons, SvgIcon } from '@jsonbloom/vue'
+import { SvgIcon } from '@jsonbloom/vue'
 import { computed, onUnmounted, shallowRef, watch } from 'vue'
+import { icons } from '../icons'
 import { codeParser, formatCode } from './format'
+import HighlightedCode from './HighlightedCode.vue'
 
 const { source, language } = defineProps<{ source: string, language: string }>()
 const parser = computed(() => codeParser(source, language))
@@ -12,7 +13,6 @@ const copyStatus = shallowRef<'check' | 'failed' | 'copy'>('copy')
 const content = computed(() => status.value === 'visible'
   ? formatted.value!
   : source)
-const tokens = shallowRef<Awaited<ReturnType<typeof highlight>>>()
 const action = computed(() => status.value === 'visible'
   ? 'origin'
   : 'format')
@@ -32,27 +32,9 @@ onUnmounted(() => {
   clearTimeout(timer)
 })
 
-watch(content, async (text, _, cleanup) => {
+watch(content, () => {
   request++
   copyStatus.value = 'copy'
-  tokens.value = undefined
-  if (text.length > 100_000)
-    return
-  if (!language || language === 'Code')
-    return
-  let active = true
-  cleanup(() => {
-    active = false
-  })
-  try {
-    const { highlight } = await import('./highlight')
-    const result = await highlight(text, language)
-    if (active)
-      tokens.value = result
-  }
-  catch {
-    // The source stays visible if a grammar cannot load.
-  }
 }, { immediate: true })
 
 async function toggleFormat() {
@@ -103,5 +85,5 @@ async function copy() {
       <SvgIcon :path="icons[copyStatus]" />
     </button>
   </div>
-  <pre class="jb-pre"><code><template v-if="tokens"><span v-for="(token, i) in tokens" :key="i" :style="{ color: token.color }">{{ token.text }}</span></template><template v-else>{{ content }}</template></code></pre>
+  <pre class="jb-pre"><HighlightedCode :source="content" :language="language" /></pre>
 </template>

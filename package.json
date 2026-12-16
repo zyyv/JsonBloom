@@ -11,8 +11,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "bench": "node tests/bench.mjs",
     "build:play": "vite build",
-    "lint": "eslint packages/*/src playground/src tests",
-    "lint:fix": "eslint packages/*/src playground/src tests --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
@@ -22,17 +22,17 @@
     "@jsonbloom/ui": "workspace:*",
     "@jsonbloom/vue": "workspace:*",
     "@types/node": "catalog:types",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@vitejs/plugin-vue": "catalog:build",
     "eslint": "catalog:lint",
-    "playwright-core": "^1.66.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "playwright-core": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "tsx": "catalog:build",
     "typescript": "catalog:types",
     "vite": "catalog:build",
-    "vue": "catalog:runtime",
+    "vue": "catalog:peer",
     "vue-tsc": "catalog:types"
   }
 }

@@ -33,6 +33,8 @@ const languages = {
   sql: () => import('shiki/langs/sql.mjs'),
   yaml: () => import('shiki/langs/yaml.mjs'),
   typescript: () => import('shiki/langs/typescript.mjs'),
+  tsx: () => import('shiki/langs/tsx.mjs'),
+  vue: () => import('shiki/langs/vue.mjs'),
 }
 
 export async function highlight(source: string, language: string) {

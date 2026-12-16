@@ -38,9 +38,14 @@ import { JsonBloom } from '@jsonbloom/vue'
 import '@jsonbloom/vue/style.css'
 
 const data = {
-  profile: { theme: '#674ae8', tags: ['Vue', 'Design'] },
+  profile: {
+    theme: '#674ae8',
+    tags: ['Vue', 'Design']
+  },
   visitors: [3, 5, 2, 8],
-  users: [{ id: 1, joinedAt: 1735689600000 }],
+  users: [
+    { id: 1, joinedAt: 1735689600000 }
+  ],
 }
 </script>
 
@@ -56,9 +61,14 @@ import { JsonBloom } from '@jsonbloom/react'
 import '@jsonbloom/react/style.css'
 
 const data = {
-  profile: { theme: '#674ae8', tags: ['React', 'Design'] },
+  profile: {
+    theme: '#674ae8',
+    tags: ['React', 'Design']
+  },
   visitors: [3, 5, 2, 8],
-  users: [{ id: 1, joinedAt: 1735689600000 }],
+  users: [
+    { id: 1, joinedAt: 1735689600000 }
+  ],
 }
 
 export function Inspector() {
@@ -135,7 +145,12 @@ Use `plugins.color()` for both single colors and palettes, and `plugins.url()` f
 ```ts
 import { createInspector, plugins } from '@jsonbloom/core'
 
-const inspect = createInspector({ builtins: [plugins.color(), plugins.url()] })
+const inspect = createInspector({
+  builtins: [
+    plugins.color(),
+    plugins.url()
+  ]
+})
 ```
 
 ### Disable and replace built-ins
@@ -173,7 +188,9 @@ export const status = defineViewPlugin({
   detect: ({ key }) => key === 'status',
   annotate: node => ({
     text: node.text,
-    tone: node.text === 'Active' ? 'success' : 'neutral',
+    tone: node.text === 'Active'
+      ? 'success'
+      : 'neutral',
   }),
 })
 ```
@@ -183,7 +200,8 @@ Pass the same array of plugins to either component. Vue accepts `:plugins="[stat
 ### Framework-specific components
 
 ```tsx
-import { defineReactPlugin, type NodeProps } from '@jsonbloom/react'
+import type { NodeProps } from '@jsonbloom/react'
+import { defineReactPlugin } from '@jsonbloom/react'
 
 export const status = defineReactPlugin({
   id: 'status',
@@ -196,7 +214,8 @@ Each inspector has its own registry. Use `definePlugin` from `@jsonbloom/core` f
 
 ```vue
 <script setup lang="ts">
-import { defineVuePlugin, type NodeProps, JsonBloom } from '@jsonbloom/vue'
+import type { NodeProps } from '@jsonbloom/vue'
+import { defineVuePlugin, JsonBloom } from '@jsonbloom/vue'
 import { h } from 'vue'
 
 const status = defineVuePlugin({

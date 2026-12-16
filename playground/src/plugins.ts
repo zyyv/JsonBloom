@@ -1,8 +1,9 @@
 import type { JsonNode } from '@jsonbloom/core'
-import { defineViewPlugin, icons } from '@jsonbloom/ui'
+import { defineViewPlugin } from '@jsonbloom/ui'
 import { defineCustomElement, h } from 'vue'
 import CodeBlock from './code/CodeBlock.vue'
 import { code, codeLanguage } from './code/detect'
+import { icons } from './icons'
 import './code/style.css'
 
 customElements.define('jb-code', defineCustomElement(CodeBlock, { shadowRoot: false }))

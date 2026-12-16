@@ -1,15 +1,15 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "emitDeclarationOnly": true,
-    "types": ["vite/client"],
     "lib": [
       "ES2023",
       "DOM",
       "DOM.Iterable"
-    ]
+    ],
+    "rootDir": "src",
+    "types": ["vite/client"],
+    "emitDeclarationOnly": true,
+    "outDir": "dist"
   },
   "include": [
     "src"

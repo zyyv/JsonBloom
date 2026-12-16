@@ -1,13 +1,14 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
-    "emitDeclarationOnly": false,
-    "types": [],
     "lib": [
-      "ES2023", "DOM"
-    ]
+      "ES2023",
+      "DOM"
+    ],
+    "rootDir": "src",
+    "types": [],
+    "emitDeclarationOnly": false,
+    "outDir": "dist"
   },
   "include": [
     "src"

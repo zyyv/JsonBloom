@@ -1,9 +1,14 @@
 {
   "compilerOptions": {
-    "target":"ES2022", "module":"ESNext", "moduleResolution":"Bundler",
-    "strict":true, "skipLibCheck":true, "jsx":"react-jsx",
-    "jsxImportSource":"@sekiso/core", "noEmit":true,
-    "allowImportingTsExtensions":true
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "jsxImportSource": "@sekiso/core",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
   },
-  "include":["*.ts","*.tsx"]
+  "include": ["*.ts", "*.tsx"]
 }

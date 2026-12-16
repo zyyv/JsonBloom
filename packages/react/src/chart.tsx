@@ -1,12 +1,13 @@
 import type { JsonNode } from '@jsonbloom/core'
 import { chartPoints } from '@jsonbloom/core'
+import { chartPath } from '@jsonbloom/ui'
 import { useId, useMemo, useState } from 'react'
 
 export function Chart({ node }: { node: JsonNode }) {
   const values = node.value as number[]
   const id = useId()
   const points = useMemo(() => chartPoints(values), [values])
-  const line = useMemo(() => points.map(p => `${p.x},${p.y}`).join(' '), [points])
+  const line = useMemo(() => chartPath(points), [points])
   const [active, setActive] = useState<number>()
   const current = points[active ?? values.length - 1] ?? points.at(-1)!
   const count = Math.min(6, values.length)
@@ -35,8 +36,8 @@ export function Chart({ node }: { node: JsonNode }) {
           </linearGradient>
         </defs>
         {[6, 35, 65, 94].map(y => <path key={y} d={`M0 ${y}h100`} stroke="var(--jb-line)" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />)}
-        <polygon points={`0,100 ${line} 100,100`} fill={`url(#${id})`} />
-        <polyline points={line} stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke" />
+        <path d={`${line}L100 100H0Z`} fill={`url(#${id})`} />
+        <path d={line} stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke" />
         <line x1={current.x} x2={current.x} y1={current.y} y2="100" stroke="currentColor" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
       </svg>
       <div>

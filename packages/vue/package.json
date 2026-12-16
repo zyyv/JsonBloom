@@ -1,11 +1,8 @@
 {
   "name": "@jsonbloom/vue",
-  "version": "0.0.1",
   "type": "module",
+  "version": "0.0.1",
   "license": "MIT",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -13,16 +10,19 @@
     },
     "./style.css": "./dist/style.css"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "vite build && vue-tsc -p tsconfig.json"
   },
-  "dependencies": {
-    "@sekiso/vue": "0.0.4",
-    "@jsonbloom/core": "workspace:*",
-    "@jsonbloom/ui": "workspace:*",
-    "@ui-sdk/core": "0.1.0-beta.17"
-  },
   "peerDependencies": {
     "vue": "catalog:peer"
+  },
+  "dependencies": {
+    "@jsonbloom/core": "workspace:*",
+    "@jsonbloom/ui": "workspace:*",
+    "@sekiso/vue": "catalog:",
+    "@ui-sdk/core": "catalog:"
   }
 }

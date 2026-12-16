@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { Config } from './config'
 import { builtins } from '@jsonbloom/core'
-import { icons, SvgIcon } from '@jsonbloom/vue'
+import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef } from 'vue'
 import { defaults, fonts } from './config'
+import { icons } from './icons'
 import { plugins } from './plugins'
 
 const config = defineModel<Config>({ required: true })
@@ -55,7 +56,7 @@ const enabled = computed({
         <SvgIcon :path="open ? icons.up : icons.down" :size="14" />
       </button>
       <button class="reset" @click="config = defaults">
-        Reset
+        <SvgIcon :path="icons.reset" :size="15" />Reset
       </button>
     </div>
     <div v-show="open" id="settings">
@@ -118,7 +119,6 @@ const enabled = computed({
   border: 1px solid var(--jb-line);
   border-radius: 12px;
   color: var(--jb-ink);
-  font-size: 13px;
   accent-color: var(--jb-halo);
 }
 .heading, label {
@@ -132,7 +132,6 @@ const enabled = computed({
 }
 .toggle {
   padding-left: 0;
-  font-size: 16px;
   font-weight: 630;
 }
 .toggle svg, .reset, .slider span {

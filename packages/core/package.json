@@ -1,21 +1,21 @@
 {
   "name": "@jsonbloom/core",
-  "version": "0.0.1",
   "type": "module",
+  "version": "0.0.1",
   "license": "MIT",
-  "files": [
-    "dist"
-  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "magic-color": "2.4.0"
+    "magic-color": "catalog:"
   }
 }

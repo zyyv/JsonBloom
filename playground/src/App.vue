@@ -1,31 +1,16 @@
 <script setup lang="ts">
 import type { JsonNode } from '@jsonbloom/core'
-import { icons, JsonBloom, SvgIcon } from '@jsonbloom/vue'
+import { JsonBloom, SvgIcon } from '@jsonbloom/vue'
 import { computed, defineAsyncComponent, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { defaults } from './config'
 import ConfigPanel from './ConfigPanel.vue'
 import { errorLocation } from './document'
+import { icons } from './icons'
 import sample from './sample.json'
+import { theme, themeLabel, toggleTheme } from './theme'
 import TreeTools from './TreeTools.vue'
 
 const ReactViewer = defineAsyncComponent(() => import('./ReactViewer.vue'))
-const theme = shallowRef(document.documentElement.style.colorScheme as 'light' | 'dark')
-const themeLabel = computed(() => theme.value === 'dark'
-  ? 'Switch to light mode'
-  : 'Switch to dark mode')
-function toggleTheme() {
-  theme.value = theme.value === 'dark'
-    ? 'light'
-    : 'dark'
-  document.documentElement.style.colorScheme = theme.value
-  try {
-    localStorage.setItem('jsonbloom-theme', theme.value)
-  }
-  catch {
-    // Storage may be disabled.
-  }
-}
-
 const visual = shallowRef(true)
 const treeVersion = shallowRef(0)
 const config = shallowRef(defaults)
@@ -44,6 +29,7 @@ function setDepth(expandDepth: number) {
 const viewerConfig = computed(() => {
   const { showLineNumbers, expandDepth, tableMaxHeight, plugins } = config.value
   return {
+    icon: icons,
     showLineNumbers,
     focusPath: focusPath.value,
     onSelectNode: selectNode,
@@ -163,26 +149,18 @@ async function copy() {
 <template>
   <header>
     <nav>
-      <div class="logo">
-        <SvgIcon :path="icons.braces" :size="23" />
-      </div>
-      <b>JsonBloom</b><span class="divider">/</span> <span class="page-name">Playground</span>
+      <a class="logo" href="/" aria-label="JsonBloom home"><span class="bloom-mark" aria-hidden="true" /><b>JsonBloom</b></a>
+      <span class="divider">/</span> <span class="page-name">Playground</span>
       <div class="switch" aria-label="Framework">
         <button v-for="name in (['Vue', 'React'] as const)" :key="name" :aria-pressed="framework === name" @click="framework = name">
           {{ name }}
         </button>
       </div>
       <button class="theme-toggle" :title="themeLabel" :aria-label="themeLabel" @click="toggleTheme">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g v-if="theme === 'dark'">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-          </g>
-          <path v-else d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
-        </svg>
+        <SvgIcon :path="theme === 'dark' ? icons.sun : icons.moon" :size="19" />
       </button>
       <button class="copy" :aria-label="copied" :title="copied" @click="copy">
-        <SvgIcon :path="copied === 'Copied' ? icons.check : icons.copy" :size="15" /><span>{{ copied }}</span>
+        <SvgIcon :path="copied === 'Copied' ? icons.check : icons.copy" :size="17" /><span>{{ copied }}</span>
       </button>
     </nav>
   </header>
@@ -191,12 +169,12 @@ async function copy() {
       <h1><SvgIcon :path="icons.file" :size="23" />{{ fileName }}</h1>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="load(fileInput?.files?.[0])">
       <button class="copy" title="Open or drop a JSON file" @click="fileInput?.click()">
-        Open JSON
+        <SvgIcon :path="icons.folder" :size="17" />Open JSON
       </button>
       <span>{{ size }} KB</span>
       <div class="switch">
         <button :aria-pressed="visual" :disabled="!!error && !pending" @click="enhance">
-          <SvgIcon :path="icons.sparkle" :size="15" />Enhanced
+          <SvgIcon :path="icons.sparkle" :size="17" />Enhanced
         </button>
         <button :aria-pressed="!visual" @click="visual = false; focusPath = undefined">
           <SvgIcon :path="icons.origin" :size="17" />Raw

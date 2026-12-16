@@ -1,8 +1,8 @@
-import { createApp, h, shallowRef } from 'vue'
+import * as R from '@sekiso/react'
+import * as V from '@sekiso/vue'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import * as V from '@sekiso/vue'
-import * as R from '@sekiso/react'
+import { createApp, h, shallowRef } from 'vue'
 import { app, inspect, viewer } from './shared'
 import './style.css'
 
@@ -17,15 +17,20 @@ const root = createRoot(document.querySelector('#react')!)
 function update() {
   try {
     node.value = inspect(JSON.parse(editor.value))
-  } catch {
+  }
+  catch {
     status.textContent = 'JSON 格式有误，保留上次结果'
     return
   }
   root.render(createElement(R.Sekiso, { app }, createElement(
-    R.View<typeof viewer.primitive, typeof node.value, typeof viewer.uses>, { of: viewer, input: node.value },
+    R.View<typeof viewer.primitive, typeof node.value, typeof viewer.uses>,
+    { of: viewer, input: node.value },
   )))
   status.textContent = '已同步'
 }
 editor.oninput = update
-document.querySelector('button')!.onclick = () => { editor.value = initial; update() }
+document.querySelector('button')!.onclick = () => {
+  editor.value = initial
+  update()
+}
 update()

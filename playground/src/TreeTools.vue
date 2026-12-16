@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { JsonNode } from '@jsonbloom/core'
+import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import { jsonPath, searchDocument } from './document'
+import { icons } from './icons'
 
 const { data } = defineProps<{ data: unknown }>()
 const emit = defineEmits<{ depth: [value: number], focus: [path?: number[]] }>()
@@ -79,17 +81,17 @@ defineExpose({ select })
     <template v-if="query">
       <span aria-live="polite">{{ results.length ? current + 1 : 0 }}/{{ results.length }}{{ searching ? '…' : '' }}</span>
       <button aria-label="Previous match" :disabled="!results.length" @click="step(-1)">
-        ↑
+        <SvgIcon :path="icons.up" :size="16" />
       </button>
       <button aria-label="Next match" :disabled="!results.length" @click="step(1)">
-        ↓
+        <SvgIcon :path="icons.down" :size="16" />
       </button>
     </template>
     <button @click="query = ''; emit('depth', Infinity)">
-      Expand all
+      <SvgIcon :path="icons.expand" :size="16" />Expand all
     </button>
     <button @click="query = ''; emit('depth', -1)">
-      Collapse all
+      <SvgIcon :path="icons.collapse" :size="16" />Collapse all
     </button>
     <dialog ref="dialog" aria-label="Copy node" @close="selected = undefined">
       <code>{{ path }}</code>
@@ -114,13 +116,13 @@ defineExpose({ select })
 
 <style scoped>
 .tools, dialog div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
-.tools { margin-bottom: 12px; font: 13px system-ui; color: var(--jb-secondary) }
+.tools { margin-bottom: 12px; font: 14px system-ui; color: var(--jb-secondary) }
 input, dialog { color: var(--jb-ink); background: var(--jb-panel); border: 1px solid var(--jb-line); border-radius: 8px }
 input { flex: 1; min-width: 130px; padding: 8px 10px; font: inherit }
 button { padding: 8px; color: var(--jb-halo) }
 button:hover { background: var(--jb-halo-bg) }
-dialog { max-width: min(440px, 85vw); padding: 18px }
+dialog { font: inherit; max-width: min(440px, 85vw); padding: 18px }
 dialog::backdrop { background: #0004 }
-code { display: block; overflow-wrap: anywhere; padding: 6px 8px 14px }
+code { font-size: 13px; display: block; overflow-wrap: anywhere; padding: 6px 8px 14px }
 [role=status] { display: block; padding: 6px 8px; min-height: 1em }
 </style>

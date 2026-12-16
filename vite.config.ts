@@ -2,7 +2,11 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
-const source = (pkg: string) => fileURLToPath(new URL(`./packages/${pkg}/src/index.${pkg === 'react' ? 'tsx' : 'ts'}`, import.meta.url))
+function source(pkg: string) {
+  return fileURLToPath(new URL(`./packages/${pkg}/src/index.${pkg === 'react'
+    ? 'tsx'
+    : 'ts'}`, import.meta.url))
+}
 export default defineConfig({
   root: './playground',
   plugins: [

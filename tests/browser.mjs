@@ -60,6 +60,18 @@ async function test() {
     })
     page.setDefaultTimeout(4000)
     await page.goto(server.resolvedUrls.local[0])
+    await page.locator('#demo .jb').waitFor()
+    assert.equal(await page.locator('.hero .chart circle, .hero .chart polyline').count(), 0)
+    assert.equal(await page.locator('.hero .chart path[d*="C"]').count(), 2)
+    await page.getByRole('button', { name: 'Raw', exact: true }).click()
+    assert.equal(JSON.parse(await page.locator('#demo pre').textContent()).name, 'JsonBloom')
+    const plugins = page.locator('#plugins')
+    await plugins.getByRole('button', { name: 'Status', exact: true }).click()
+    await plugins.locator('.jb-badge').first().waitFor()
+    await plugins.getByRole('button', { name: 'Chart', exact: true }).click()
+    await plugins.locator('.jb-toggle').waitFor()
+    await page.getByRole('link', { name: 'Play', exact: true }).click()
+    await page.waitForURL('**/play')
     const button = name => page.getByRole('button', { name, exact: true })
     await button('Switch to light mode').click()
     await page.reload()
@@ -101,7 +113,7 @@ async function test() {
       assert.match(await viewer.evaluate(el => getComputedStyle(el).fontFamily), /Georgia/)
       assert.equal(await viewer.locator('.jb-line').count(), 1)
       await button('Reset').click()
-      assert.equal(await viewer.evaluate(el => getComputedStyle(el).fontSize), '14px')
+      assert.equal(await viewer.evaluate(el => getComputedStyle(el).fontSize), '13px')
       assert.match(await viewer.evaluate(el => getComputedStyle(el).fontFamily), /monospace/)
       const collapsed = viewer.locator('.jb-fold').first()
       await button('Switch to dark mode').click()
@@ -114,6 +126,7 @@ async function test() {
       assert.equal(await viewer.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(242, 242, 240)')
       await button('Raw').click()
       const editor = page.getByRole('textbox')
+      assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '13px')
       await editor.fill('{')
       await page.getByRole('alert').waitFor()
       await editor.fill(JSON.stringify(data))
@@ -212,7 +225,20 @@ async function test() {
       await shade.click()
       assert.equal(await page.evaluate(() => window.lastCopy), label.slice(5))
       await button('chart').click()
-      await page.locator('.jb-chart svg').hover()
+      const chart = page.locator('.jb-chart svg')
+      assert.equal(await chart.locator('circle, polyline').count(), 0)
+      assert.equal(await chart.locator('path[d*="C"]').count(), 2)
+      for (const selector of [
+        'nav b',
+        '.toolbar h1',
+        '.config .toggle',
+        '.tools input',
+        '.jb-chart strong',
+        '.jb-toggle',
+      ]) {
+        assert.equal(await page.locator(selector).first().evaluate(el => getComputedStyle(el).fontSize), '14px', selector)
+      }
+      await chart.hover()
       await page.locator('.jb-chart small').first().filter({ hasText: '#' }).waitFor()
       await button('table').click()
       const scroll = page.locator('.jb-scroll')

@@ -26,26 +26,17 @@ nav {
   color: var(--jb-secondary);
 }
 nav b {
-  font-size: 20px;
-  letter-spacing: -.8px;
   color: var(--jb-ink);
 }
-.logo {
-  background: var(--jb-halo);
-  color: var(--jb-page);
-  border-radius: 10px;
-  width: 35px;
-  height: 35px;
-  justify-content: center;
-}
+.logo { text-decoration: none }
+nav svg, .toolbar svg, .workspace svg[stroke="currentColor"] { stroke-width: 1.65 }
 .divider {
   margin: 0 6px;
   color: var(--jb-guide);
-  font-size: 19px;
 }
 button {
   color: inherit;
-  font: 500 13px system-ui;
+  font: 500 14px system-ui;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -72,11 +63,9 @@ button {
   margin: 32px 0 22px;
   gap: 13px;
   color: var(--jb-secondary);
-  font-size: 13px;
 }
 h1 {
-  font-size: 22px;
-  letter-spacing: -.7px;
+  font-size: inherit;
   color: var(--jb-ink);
   margin: 0;
   font-weight: 630;
@@ -113,9 +102,6 @@ main textarea {
   .toolbar>span {
     display: none;
   }
-  h1 {
-    font-size: 17px;
-  }
   .switch button {
     padding: 7px;
   }
@@ -123,14 +109,10 @@ main textarea {
     margin: 0;
   }
   nav {
-    font-size: 12px;
     gap: 6px;
   }
   .copy {
     padding: 7px;
-  }
-  nav b {
-    font-size: 17px;
   }
 }
 .preview > .jb,.react-host > .jb {
@@ -194,3 +176,13 @@ button:disabled {opacity:.5;cursor:not-allowed}
 .preview .jb-line:hover > .jb-node-menu, .preview .jb .jb-node-menu:focus-visible { opacity: 1 }
 .preview .jb .jb-node-menu:hover { background: var(--jb-halo-bg) }
 @media (hover: none) { .preview .jb .jb-node-menu { opacity: .8 } }
+
+.preview [role=alert],
+.preview .jb :is(.jb-toggle, .jb-badge, .jb-summary, .jb-hint, small, .jb-chart strong),
+.preview .jb [data-slot^="colors-"],
+.preview .jb [data-slot=colors-ramp] button {
+  font-size: 14px;
+}
+.preview .jb-chart strong { letter-spacing: normal }
+.preview .jb [data-slot=colors-code] { font-size: 13px }
+.preview .jb [data-slot=colors-ramp] { grid-template-columns: repeat(auto-fit, minmax(30px, 1fr)) }

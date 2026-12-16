@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/cover.svg" />
+    <link rel="icon" href="/bloom.svg?v=3" />
     <script>
       const root = document.documentElement
       root.style.colorScheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -13,8 +13,10 @@
           root.style.colorScheme = saved
       }
       catch {}
+      root.dataset.theme = root.style.colorScheme
     </script>
-    <title>JsonBloom · Playground</title>
+    <meta name="description" content="Explore JSON in Vue and React with inline color swatches, tags, charts and tables. Try JsonBloom in your browser." />
+    <title>JsonBloom · Interactive JSON viewer for Vue and React</title>
   </head>
   <body>
     <div id="app"></div>

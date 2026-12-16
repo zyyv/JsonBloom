@@ -21,9 +21,7 @@ export type ViewerConfig = typeof viewerDefaults
 export const defaults = {
   ...viewerDefaults,
   fontFamily: fonts[0].family,
-  fontSize: matchMedia('(max-width: 600px)').matches
-    ? 12
-    : 14,
+  fontSize: 13,
 }
 
 export type Config = typeof defaults
