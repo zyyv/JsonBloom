@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
 import { createInspector } from '@jsonbloom/core'
-import { code, codeLanguage } from '../playground/src/code/detect'
-import { codeParser, formatCode } from '../playground/src/code/format'
-import { highlight } from '../playground/src/code/highlight'
+import { code, codeLanguage } from '../packages/plugin-code/src/detect'
+import { codeParser, formatCode } from '../packages/plugin-code/src/format'
+import { highlight } from '../packages/plugin-code/src/highlight'
 
 it('highlights detected source without changing markup or line breaks', async () => {
   const source = 'const answer = "<script>"\r\n\r\n'

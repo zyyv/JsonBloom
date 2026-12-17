@@ -1,0 +1,23 @@
+{
+  "name": "@jsonbloom/plugin-icon",
+  "type": "module",
+  "version": "0.0.1",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "hugeicons-LICENSE.txt"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@jsonbloom/core": "workspace:*",
+    "@jsonbloom/ui": "workspace:*"
+  }
+}

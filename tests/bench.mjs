@@ -1,11 +1,16 @@
 import { strict as assert } from 'node:assert'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
-import { createInspector, tableRows } from '@jsonbloom/core'
+import { createInspector } from '@jsonbloom/core'
+import { tablePlugin, tableRows } from '@jsonbloom/plugin-table'
 
 function benchmark(size) {
   const rows = Array.from({ length: size }, (_, id) => ({ id, name: 'test', age: 42 }))
-  const root = createInspector()({ rows })
+  const root = createInspector({
+    plugins: [
+      tablePlugin(),
+    ],
+  })({ rows })
   const start = performance.now()
   const [table] = root.children()
   const cold = performance.now() - start

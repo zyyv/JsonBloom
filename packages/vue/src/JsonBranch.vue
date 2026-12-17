@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import type { JsonNode } from '@jsonbloom/core'
-import type { Model } from '@jsonbloom/ui'
+import type { Model, ScrollPanel as Panel } from '@jsonbloom/ui'
 import type { Component } from 'vue'
 import { createViewerApp, viewer } from '@jsonbloom/ui'
 import { Sekiso, View } from '@sekiso/vue'
 import { h, shallowRef } from 'vue'
 import ColorValue from './ColorValue.vue'
 import PalettePanel from './PalettePanel.vue'
+import ScrollPanel from './ScrollPanel.vue'
 import SeriesChart from './SeriesChart.vue'
 import SvgIcon from './SvgIcon.vue'
 import ValueView from './ValueView.vue'
-import VirtualTable from './VirtualTable.vue'
 
 const props = defineProps<{ model: Model }>()
 const app = createViewerApp()
@@ -27,7 +27,12 @@ const outlets = {
   color: ColorValue,
   palette: PalettePanel,
   icon: Icon,
-  table: ({ node }: { node: JsonNode }) => h(VirtualTable, { model: props.model, node, refresh }),
+  scrollPanel: ({ node, panel }: { node: JsonNode, panel: Panel }) => h(ScrollPanel, {
+    model: props.model,
+    node,
+    panel,
+    refresh,
+  }),
   chart: ({ node }: { node: JsonNode }) => h(SeriesChart, { values: node.value as number[] }),
   native: ({ component, node, text }: { component: Component, node: JsonNode, text?: string }) =>
     h(component, text === undefined

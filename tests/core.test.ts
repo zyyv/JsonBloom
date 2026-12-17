@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
-import { chartPoints, createInspector, rowWindow, tableRows } from '@jsonbloom/core'
+import { chartPoints, createInspector } from '@jsonbloom/core'
 import { JsonBloom } from '@jsonbloom/vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -84,13 +84,6 @@ it('preserves escaped keys, commas, array indices and scalar types', async () =>
   const text = html.replace(/<[^>]*>/g, '').replaceAll('&quot;', '"')
   assert.equal(text.replace(/2025-01-01 00:00:00 UTC/, '').replaceAll(' ', ''), JSON.stringify(data))
 })
-it('aligns table cells by key even if insertion order changes', () => {
-  const rows = tableRows(inspect([
-    { a: 1, b: 2 },
-    { b: 4, a: 3 },
-  ]).children())
-  assert.deepEqual(rows[1].map(cell => cell.value), [3, 4])
-})
 it('makes the number gutter opt-in', async () => {
   for (const enabled of [undefined, true]) {
     const html = await renderToString(createSSRApp({
@@ -101,20 +94,6 @@ it('makes the number gutter opt-in', async () => {
     }))
     assert.equal(html.includes('jb-numbered'), !!enabled)
   }
-})
-it('keeps table windows bounded with a constant scroll height', () => {
-  for (const offset of [0, 1234, 9680]) {
-    const { start, end, before, after } = rowWindow(250, offset, 320, 40)
-    assert.ok(end - start <= 15)
-    assert.ok(before <= offset && end * 40 >= offset + 320)
-    assert.equal(before + (end - start) * 40 + after, 10000)
-  }
-  assert.deepEqual(rowWindow(2, 0, 320, 40), {
-    start: 0,
-    end: 2,
-    before: 0,
-    after: 0,
-  })
 })
 
 it('recognizes phone links without turning arbitrary IDs into dial links', () => {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { icons } from '@jsonbloom/plugin-icon'
 import { chartPath } from '@jsonbloom/ui'
 import { SvgIcon } from '@jsonbloom/vue'
 import { onMounted, onUnmounted, shallowRef } from 'vue'
-import { icons } from '../icons'
 
 const views = [8, 17, 12, 27, 21, 36]
 const line = chartPath(views.map((value, i) => ({

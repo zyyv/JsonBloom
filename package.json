@@ -18,6 +18,9 @@
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
     "@jsonbloom/core": "workspace:*",
+    "@jsonbloom/plugin-code": "workspace:*",
+    "@jsonbloom/plugin-icon": "workspace:*",
+    "@jsonbloom/plugin-table": "workspace:*",
     "@jsonbloom/react": "workspace:*",
     "@jsonbloom/ui": "workspace:*",
     "@jsonbloom/vue": "workspace:*",

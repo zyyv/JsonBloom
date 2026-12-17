@@ -264,3 +264,25 @@ it('leaves snippets as escaped strings without a user plugin', async () => {
     assert.doesNotMatch(html, /<script>|<pre|aria-label="Format"/)
   }
 })
+
+it('loads both optional packages without a browser', async () => {
+  const { codePlugin, codeProps } = await import('@jsonbloom/plugin-code')
+  const { iconPlugin, icons } = await import('@jsonbloom/plugin-icon')
+  const inspect = createInspector({
+    plugins: [
+      iconPlugin(),
+      codePlugin(),
+    ],
+  })
+  for (const create of [iconPlugin, codePlugin]) {
+    assert.equal(create({ disabled: true }).disabled, true)
+    assert.equal(create().disabled, undefined)
+  }
+  const [icon, snippet] = inspect({ icon: 'palette', code: 'const answer = 42' }).children()
+  assert.equal(icon.pluginId, 'icon')
+  assert.deepEqual(iconPlugin().annotate(icon), { text: '', icon: icons.palette })
+  assert.equal(snippet.pluginId, 'code')
+  assert.equal(codeProps(snippet).language, 'JavaScript')
+  for (const value of ['unknown', 'constructor', '__proto__'])
+    assert.notEqual(inspect({ icon: value }).children()[0].pluginId, 'icon')
+})

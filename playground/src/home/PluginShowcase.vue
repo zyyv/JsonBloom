@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { icons } from '@jsonbloom/plugin-icon'
 import { JsonBloom, SvgIcon } from '@jsonbloom/vue'
 import { shallowRef } from 'vue'
-import { icons } from '../icons'
 import { plugins } from '../plugins'
 import { repo } from './repo'
 
@@ -51,6 +51,8 @@ const builtins = [
       visits: [18, 30, 21, 54, 46, 61, 82],
     },
   },
+]
+const custom = [
   {
     name: 'Table',
     icon: icons.table,
@@ -62,8 +64,6 @@ const builtins = [
       ],
     },
   },
-]
-const custom = [
   {
     name: 'Code',
     icon: icons.origin,
@@ -100,7 +100,7 @@ const selected = shallowRef<typeof builtins[number] | typeof custom[number]>(bui
   <section id="plugins" class="joints">
     <div class="catalog">
       <h2>Plugins</h2>
-      <p>Six plugins ship with JsonBloom. The playground adds three more using the same plugin API.</p>
+      <p>Five plugins ship with JsonBloom. The playground adds four more using the same plugin API.</p>
       <div v-for="group in groups" :key="group.title" role="group" :aria-label="group.title">
         <h3>{{ group.title }}</h3>
         <div class="choices">

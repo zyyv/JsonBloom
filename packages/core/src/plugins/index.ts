@@ -1,7 +1,6 @@
 import { definePlugin } from '../define-plugin.js'
 import { chart } from './chart.js'
 import { color } from './color.js'
-import { table } from './table.js'
 import { tags } from './tags.js'
 import { timestamp } from './timestamp.js'
 import { url } from './url.js'
@@ -17,7 +16,6 @@ export const plugins = {
   timestamp: definePlugin(Object.freeze(timestamp)),
   tags: definePlugin(Object.freeze(tags)),
   chart: definePlugin(Object.freeze(chart)),
-  table: definePlugin(Object.freeze(table)),
 } as const
 
 export type BuiltinName = keyof typeof plugins

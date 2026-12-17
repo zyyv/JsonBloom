@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { SvgIcon } from '@jsonbloom/vue'
+import { icons, SvgIcon } from '@jsonbloom/vue'
 import { computed, onUnmounted, shallowRef, watch } from 'vue'
-import { icons } from '../icons'
 import { codeParser, formatCode } from './format'
 import HighlightedCode from './HighlightedCode.vue'
 

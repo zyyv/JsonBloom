@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { icons } from '@jsonbloom/plugin-icon'
 import { SvgIcon } from '@jsonbloom/vue'
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, triggerRef, useTemplateRef, watch } from 'vue'
 import { searchDocument } from './document'
-import { icons } from './icons'
 
 const { data, expandDepth } = defineProps<{ data: unknown, expandDepth?: number }>()
 const emit = defineEmits<{ depth: [value?: number], focus: [path?: number[]] }>()

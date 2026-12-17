@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import type { BooleanChange, ValueProps } from '@jsonbloom/react'
 import type { ViewerConfig } from './config'
+import { codeProps } from '@jsonbloom/plugin-code'
 import { JsonBloom } from '@jsonbloom/react'
 import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
-import { codePlugin, codeProps } from './plugins'
+import { code } from './plugins'
 
 const props = defineProps<{ data: unknown, config: ViewerConfig, theme: 'light' | 'dark' }>()
 const emit = defineEmits<{ change: [change: BooleanChange] }>()
 function CodeValue({ node }: ValueProps) {
   return createElement('jb-code', codeProps(node))
 }
-const reactCode = { ...codePlugin, valueView: CodeValue }
+const reactCode = { ...code, valueView: CodeValue }
 
 const entries = computed(() => props.config.plugins)
-const plugins = computed(() => entries.value.map(entry => entry === codePlugin
+const plugins = computed(() => entries.value.map(entry => entry === code
   ? reactCode
   : entry))
 

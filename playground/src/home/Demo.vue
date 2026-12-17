@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { icons } from '@jsonbloom/plugin-icon'
 import { JsonBloom } from '@jsonbloom/vue'
 import { shallowRef } from 'vue'
-import { icons } from '../icons'
 import CopyButton from './CopyButton.vue'
 import { repo } from './repo'
 

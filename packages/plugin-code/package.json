@@ -1,0 +1,30 @@
+{
+  "name": "@jsonbloom/plugin-code",
+  "type": "module",
+  "version": "0.0.1",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "vue": "catalog:peer"
+  },
+  "dependencies": {
+    "@jsonbloom/core": "workspace:*",
+    "@jsonbloom/ui": "workspace:*",
+    "@jsonbloom/vue": "workspace:*",
+    "flourite": "catalog:",
+    "prettier": "catalog:",
+    "shiki": "catalog:"
+  }
+}

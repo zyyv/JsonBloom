@@ -19,4 +19,4 @@ export function mount(host, node) {
   root.render(h(Grid))
   return () => root.unmount()
 }
-export { createInspector } from '../../../packages/core/src/index'
+export { createInspector } from './inspector'

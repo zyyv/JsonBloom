@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { HighlightedCode } from '@jsonbloom/plugin-code'
+import { icons } from '@jsonbloom/plugin-icon'
 import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef } from 'vue'
-import HighlightedCode from '../code/HighlightedCode.vue'
-import { icons } from '../icons'
 import { theme, themeLabel, toggleTheme } from '../theme'
 import CopyButton from './CopyButton.vue'
 import Demo from './Demo.vue'

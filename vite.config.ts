@@ -14,6 +14,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      '@jsonbloom/plugin-code/style.css': fileURLToPath(new URL('./packages/plugin-code/src/style.css', import.meta.url)),
+      '@jsonbloom/plugin-code': source('plugin-code'),
+      '@jsonbloom/plugin-table/style.css': fileURLToPath(new URL('./packages/plugin-table/src/style.css', import.meta.url)),
+      '@jsonbloom/plugin-table': source('plugin-table'),
+      '@jsonbloom/plugin-icon': source('plugin-icon'),
       '@jsonbloom/ui/style.css': fileURLToPath(new URL('./packages/ui/src/style.css', import.meta.url)),
       '@jsonbloom/ui': source('ui'),
       '@jsonbloom/react': source('react'),

@@ -19,4 +19,4 @@ export function mount(host, node) {
   instance.mount(host)
   return () => instance.unmount()
 }
-export { createInspector } from '../../../packages/core/src/index'
+export { createInspector } from './inspector'

@@ -5,7 +5,7 @@ import { defineTheme } from '@sekiso/core/theme'
 import { defineView, input } from '@sekiso/core/view'
 /** @jsxImportSource @sekiso/core */
 import { definePrimitive } from '@ui-sdk/core'
-import { rowWindow, tableRows } from '../../../packages/core/src/index'
+import { rowWindow, tableRows } from '../../../packages/plugin-table/src/rows'
 
 export const app = createApp({
   theme: defineTheme({ name: 'paper' }),

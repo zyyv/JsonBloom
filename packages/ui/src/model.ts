@@ -1,5 +1,7 @@
 import type { JsonNode, Options, Plugin, PluginEntry } from '@jsonbloom/core'
+import type { KNode } from '@sekiso/core/view'
 import type { IconMap } from './icons'
+import type { Parts } from './view'
 import { builtins, createInspector, definePlugin } from '@jsonbloom/core'
 
 const builtinPlugins = new Set<Plugin>(builtins)
@@ -9,7 +11,19 @@ export interface Annotation {
   text: string
   tone?: 'neutral' | 'success' | 'warning' | 'danger'
 }
+export interface Viewport {
+  node: JsonNode
+  top: number
+  height: number
+}
+export interface ScrollPanel {
+  height: (props: ViewerOptions) => number
+  offset: (top: number) => number
+  render: (model: Model, viewport: Viewport, parts: Parts) => KNode
+}
 export type ViewPlugin<I = string> = Plugin & {
+  scrollPanel?: ScrollPanel
+  iconKey?: keyof IconMap
   icon?: I
   annotate?: (node: JsonNode) => Annotation | undefined
   inline?: (node: JsonNode) => boolean
@@ -24,6 +38,8 @@ export interface BooleanChange {
   data: unknown
 }
 export interface ViewerOptions extends Options {
+  scrollPanel?: ScrollPanel
+  iconKey?: keyof IconMap
   icon?: IconMap
   data: unknown
   iframeOrigins?: string[]
@@ -104,7 +120,7 @@ export type Model = ReturnType<typeof createModel>
 export interface ViewInput {
   model: Model
   refresh: () => void
-  table?: { node: JsonNode, top: number, height: number }
+  viewport?: Viewport & { panel: ScrollPanel }
 }
 export function contactHref(kind: 'email' | 'phone', text: string) {
   return kind === 'phone'

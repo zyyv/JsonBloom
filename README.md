@@ -27,9 +27,12 @@ Hover a row or tab to its **···** button to copy its JSON value, key or JSONP
 
 ## Packages
 
-- `@jsonbloom/core` provides the framework-independent inspector, semantic plugins, table alignment and chart coordinates.
-- `@jsonbloom/ui` owns the Sekiso tree and table views, shared badges, preview logic and styles.
+- `@jsonbloom/core` provides the framework-independent inspector, semantic plugins and chart coordinates.
+- `@jsonbloom/ui` owns the Sekiso tree view, shared badges, preview logic and styles.
 - `@jsonbloom/vue` provides the Vue 3.5+ component and native Vue plugin hooks.
+- `@jsonbloom/plugin-code` provides code detection, highlighting and formatting.
+- `@jsonbloom/plugin-icon` provides named SVG previews.
+- `@jsonbloom/plugin-table` aligns matching records by key and renders a virtualized table.
 - `@jsonbloom/react` provides the React 19 component and native React plugin hooks.
 
 These examples use local workspace packages. Each application needs only its framework adapter and the matching stylesheet. The two adapters share the inspector and Sekiso view. They mount links, buttons, interactive SVG charts and scroll containers through framework outlets.
@@ -54,7 +57,7 @@ const data = {
 </script>
 
 <template>
-  <JsonBloom show-line-numbers :table-max-height="360" :data="data" :rules="{ 'users.*.id': false }" />
+  <JsonBloom show-line-numbers :data="data" :rules="{ 'users.*.id': false }" />
 </template>
 ```
 
@@ -76,7 +79,7 @@ const data = {
 }
 
 export function Inspector() {
-  return <JsonBloom data={data} showLineNumbers tableMaxHeight={360} />
+  return <JsonBloom data={data} showLineNumbers />
 }
 ```
 
@@ -98,7 +101,7 @@ Built-in SVGs live in [icons](packages/ui/src/icons). Playground code blocks sho
 
 Both adapters export `icons` and `IconMap`. A shared plugin can set `icon: icons.chart` for its annotation or panel toggle. An annotation can also provide its own `icon` per value. Native plugins still accept framework components. Use path data only, without SVG markup.
 
-Try changing `"icon": "palette"` to `"icon": "table"` in the playground. Its [example plugin](playground/src/plugins.ts) looks up known local names and leaves other values as ordinary JSON. The viewer never treats JSON strings as SVG markup.
+Try changing `"icon": "palette"` to `"icon": "table"` in the playground. Its [icon plugin](packages/plugin-icon/src/index.ts) looks up known local names and leaves other values as ordinary JSON. The viewer never treats JSON strings as SVG markup.
 
 ## Inspect colors
 
@@ -130,7 +133,7 @@ Built-ins recognize colors, HTTP(S) links and images, email, phone numbers, ISO 
 
 ## Plugins
 
-The [Core catalog](packages/core/src/plugins/index.ts) lists six built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers three additional user plugins.
+The [Core catalog](packages/core/src/plugins/index.ts) lists five built-ins in registration order. The [shared view](packages/ui/src/view.tsx) renders them for both adapters. The playground registers four additional user plugins.
 
 | Plugin | Source | Recognizes and displays |
 | --- | --- | --- |
@@ -139,10 +142,30 @@ The [Core catalog](packages/core/src/plugins/index.ts) lists six built-ins in re
 | [timestamp](packages/core/src/plugins/timestamp.ts) | Built-in | ISO date-time or timestamp field with a UTC hint |
 | [tags](packages/core/src/plugins/tags.ts) | Built-in | String arrays in tag-like fields with inline badges for short lists |
 | [chart](packages/core/src/plugins/chart.ts) | Built-in | Two or more finite numbers as a line chart |
-| [table](packages/core/src/plugins/table.ts) | Built-in | Flat records with matching keys as a virtualized table |
-| [code](playground/src/code/detect.ts) | Playground only | Flourite-assisted detection, Shiki highlighting and optional Prettier formatting. Snippets over 100,000 characters remain copyable as plain text. |
-| [icon](playground/src/plugins.ts) | Playground only | Named local SVG preview |
+| [table](packages/plugin-table/src/index.ts) | `@jsonbloom/plugin-table` | Flat records with matching keys as a virtualized table |
+| [code](packages/plugin-code/src/detect.ts) | `@jsonbloom/plugin-code` | Flourite-assisted detection, Shiki highlighting and optional Prettier formatting. Snippets over 100,000 characters remain copyable as plain text. |
+| [icon](packages/plugin-icon/src/index.ts) | `@jsonbloom/plugin-icon` | Named local SVG preview |
 | [status](playground/src/plugins.ts) | Playground only | Status field with a badge |
+
+Install each optional plugin independently. Only `@jsonbloom/plugin-code` requires Vue 3.5+. For Vue, pass the following array to the viewer's `plugins` prop.
+
+```ts
+import { codePlugin } from '@jsonbloom/plugin-code'
+import { iconPlugin } from '@jsonbloom/plugin-icon'
+import { tablePlugin } from '@jsonbloom/plugin-table'
+import '@jsonbloom/plugin-code/style.css'
+import '@jsonbloom/plugin-table/style.css'
+
+const plugins = [
+  iconPlugin(),
+  codePlugin(),
+  tablePlugin()
+]
+```
+
+To enable tables in Vue or React, import `tablePlugin` and its stylesheet and pass `[tablePlugin()]` to the viewer. Without registration, arrays of records remain ordinary JSON. The `tableRows`, `rowWindow` and `tableOffset` helpers now come from `@jsonbloom/plugin-table`.
+
+React can use `iconPlugin()` and `tablePlugin()` directly. The code block uses a Vue custom element. See [ReactViewer.vue](playground/src/ReactViewer.vue) for the React `valueView` using `codeProps`.
 
 The `url` plugin recognizes `tel:` links and international numbers starting with `+` in any field. It also recognizes local numbers in `phone`, `mobile`, `tel`, `telephone` and `cell` fields, including variants like `phoneNumber` and `mobile_number`. Numbers must have 7–15 digits. Use strings to preserve leading zeros. The viewer keeps the original text and removes formatting from the dial link.
 
@@ -260,7 +283,7 @@ Components other than icons and `valueView` receive `{ node }`. Use the exported
 
 ## Verification
 
-Build all four packages before running the SSR and plugin tests. Browser tests use Playwright Core on a temporary localhost port. Set `CHROME` to an existing Chromium executable or install the matching browser with `pnpm exec playwright-core install chromium`.
+Build all workspace packages before running the SSR and plugin tests. Browser tests use Playwright Core on a temporary localhost port. Set `CHROME` to an existing Chromium executable or install the matching browser with `pnpm exec playwright-core install chromium`.
 
 ```sh
 pnpm build

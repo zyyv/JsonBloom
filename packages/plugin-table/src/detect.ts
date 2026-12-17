@@ -1,4 +1,4 @@
-import type { Plugin } from '../registry.js'
+import type { Plugin } from '@jsonbloom/core'
 
 function isTable(v: unknown) {
   if (!Array.isArray(v) || !v.length || !v[0] || typeof v[0] !== 'object')

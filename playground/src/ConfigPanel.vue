@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Config } from './config'
 import { builtins } from '@jsonbloom/core'
+import { icons } from '@jsonbloom/plugin-icon'
 import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef } from 'vue'
 import { defaults, fonts } from './config'
-import { icons } from './icons'
 import { plugins } from './plugins'
 
 const config = defineModel<Config>({ required: true })

@@ -1,8 +1,8 @@
 import type { JsonNode, PluginEntry } from '@jsonbloom/core'
-import type { BooleanChange, Model, Preview, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
+import type { BooleanChange, Model, Preview, ScrollPanel, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
 import type { ComponentType, SyntheticEvent } from 'react'
 import { definePlugin } from '@jsonbloom/core'
-import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, tableOffset, viewer } from '@jsonbloom/ui'
+import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, viewer } from '@jsonbloom/ui'
 import { Sekiso, View } from '@sekiso/react'
 import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -34,18 +34,18 @@ interface Context {
   preview: ReturnType<typeof createPreview>
 }
 const Viewer = createContext<Context | null>(null)
-function Table({ node }: NodeProps) {
+function ScrollView({ node, panel }: NodeProps & { panel: ScrollPanel }) {
   const { model, refresh } = useContext(Viewer)!
   const [top, setTop] = useState(0)
-  const height = Math.max(80, model.props.tableMaxHeight ?? 360)
+  const height = panel.height(model.props)
   return (
-    <div className="jb-scroll" tabIndex={0} style={{ maxHeight: height }} onScroll={e => setTop(tableOffset(e.currentTarget.scrollTop))}>
+    <div className="jb-scroll" tabIndex={0} style={{ maxHeight: height }} onScroll={e => setTop(panel.offset(e.currentTarget.scrollTop))}>
       <View
         of={viewer}
         input={{
           model,
           refresh,
-          table: { node, top, height },
+          viewport: { panel, node, top, height },
         }}
       />
     </div>
@@ -123,7 +123,7 @@ const outlets = {
   palette: PalettePanel,
   icon: Icon,
   button: Button,
-  table: Table,
+  scrollPanel: ScrollView,
   native: Native,
   chart: Chart,
   link: Link,

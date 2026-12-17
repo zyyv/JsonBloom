@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { JsonNode } from '@jsonbloom/core'
+import { icons } from '@jsonbloom/plugin-icon'
 import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { jsonPath } from './document'
-import { icons } from './icons'
 
 const actions = ['value', 'key', 'path'] as const
 const selection = shallowRef<{ node: JsonNode, trigger: HTMLButtonElement }>()

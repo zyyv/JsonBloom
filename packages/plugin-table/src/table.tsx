@@ -1,8 +1,7 @@
 /** @jsxImportSource @sekiso/core */
-import type { ViewInput } from './model'
-import type { Parts } from './view'
-import { rowWindow, tableRows } from '@jsonbloom/core'
-import { createScalar } from './scalar'
+import type { ScrollPanel } from '@jsonbloom/ui'
+import { createScalar } from '@jsonbloom/ui'
+import { rowWindow, tableRows } from './rows'
 
 const columnCache = new WeakMap<object, string[]>()
 const rowHeight = 40
@@ -10,7 +9,7 @@ export function tableOffset(top: number) {
   return Math.floor(top / rowHeight) * rowHeight
 }
 
-export function renderTable(model: ViewInput['model'], table: NonNullable<ViewInput['table']>, s: Parts) {
+export const renderTable: ScrollPanel['render'] = (model, table, s) => {
   const { scalar } = createScalar(model, s)
   const { node, top, height } = table
   let columns = columnCache.get(node)

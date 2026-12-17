@@ -3,8 +3,8 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "flourite": "catalog:",
-    "prettier": "catalog:",
-    "shiki": "catalog:"
+    "@jsonbloom/plugin-code": "workspace:*",
+    "@jsonbloom/plugin-icon": "workspace:*",
+    "@jsonbloom/plugin-table": "workspace:*"
   }
 }

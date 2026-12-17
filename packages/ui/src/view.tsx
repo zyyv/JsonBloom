@@ -10,7 +10,6 @@ import { defineView, input, Outlet } from '@sekiso/core/view'
 import { definePrimitive } from '@ui-sdk/core'
 import { resolveIcon } from './icons'
 import { createScalar } from './scalar'
-import { renderTable } from './table'
 
 export function createViewerApp() {
   const slots = Object.fromEntries([
@@ -93,9 +92,9 @@ export type Parts = Parameters<Parameters<typeof defineView<typeof primitive, ty
 export const viewer = defineView(primitive, {
   input: input<ViewInput>(),
   parts,
-}, ({ input: { model, refresh, table } }, s) => {
-  if (table)
-    return renderTable(model, table, s)
+}, ({ input: { model, refresh, viewport } }, s) => {
+  if (viewport)
+    return viewport.panel.render(model, viewport, s)
   const { scalar, extra } = createScalar(model, s)
   let lineCount = 0
   function branch(node: JsonNode, comma = false, tracking = false): KNode {
@@ -129,7 +128,7 @@ export const viewer = defineView(primitive, {
     const open = target !== undefined || (state.expanded ?? (model.props.expandDepth === undefined
       ? inline || !depth || (depth === 1 && !array)
       : depth <= Math.min(model.props.expandDepth, 64) && lineCount < 2000))
-    const panel = plugin?.panel || kind === 'table' || kind === 'chart' || kind === 'palette'
+    const panel = plugin?.panel || plugin?.scrollPanel || kind === 'chart' || kind === 'palette'
     const close = (array ? ']' : '}') + (comma ? ',' : '')
     const multiline = group && open && node.count > 0 && !inline
     lineCount += multiline ? 2 : 1
@@ -179,9 +178,11 @@ export const viewer = defineView(primitive, {
               name="button"
               action="toggle"
               text={node.kind}
-              icon={kind === 'chart' || kind === 'palette' || kind === 'table'
+              icon={kind === 'chart' || kind === 'palette'
                 ? resolveIcon(model.props.icon, kind)
-                : plugin?.icon}
+                : plugin?.iconKey
+                  ? resolveIcon(model.props.icon, plugin.iconKey)
+                  : plugin?.icon}
               pressed={!!state.preview}
               run={() => change({ preview: !state.preview })}
             />
@@ -194,16 +195,16 @@ export const viewer = defineView(primitive, {
           <s.Panel>
             {plugin?.panel
               ? <Outlet name="native" component={plugin.panel} node={node} />
-              : (
-                  <Outlet
-                    name={kind === 'palette'
-                      ? 'palette'
-                      : kind === 'table'
-                        ? 'table'
+              : plugin?.scrollPanel
+                ? <Outlet name="scrollPanel" panel={plugin.scrollPanel} node={node} />
+                : (
+                    <Outlet
+                      name={kind === 'palette'
+                        ? 'palette'
                         : 'chart'}
-                    node={node}
-                  />
-                )}
+                      node={node}
+                    />
+                  )}
           </s.Panel>
         )}
         {multiline && (

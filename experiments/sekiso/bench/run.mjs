@@ -135,8 +135,14 @@ async function main() {
         ],
         define: { 'process.env.NODE_ENV': '"production"' },
         resolve: {
-          dedupe: ['vue'],
+          dedupe: [
+            'vue',
+            '@sekiso/vue',
+            '@sekiso/core',
+            '@ui-sdk/core',
+          ],
           alias: {
+            '@jsonbloom/ui': path('../../../packages/ui/src/index.ts'),
             '@jsonbloom/core': path('../../../packages/core/src/index.ts'),
           },
         },
