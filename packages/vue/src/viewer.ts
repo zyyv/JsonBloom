@@ -15,7 +15,7 @@ export interface ViewerProps extends Options {
   expandDepth?: number
   showLineNumbers?: boolean
   focusPath?: readonly number[]
-  onSelectNode?: (node: JsonNode) => void
+  onSelectNode?: (node: JsonNode, trigger: HTMLButtonElement) => void
   tableMaxHeight?: number
 }
 interface Viewer {

@@ -188,7 +188,7 @@ export const viewer = defineView(primitive, {
           )}
           {group && extra(node)}
           {selected && focus.length > depth && <s.Hint>Match below automatic expansion limit</s.Hint>}
-          {model.props.onSelectNode && <Outlet name="button" action="node-menu" title={`Copy options for ${node.key ?? 'root'}`} text="···" run={() => model.props.onSelectNode?.(node)} />}
+          {model.props.onSelectNode && <Outlet name="button" action="node-menu" title={`Copy options for ${node.key ?? 'root'}`} text="···" run={(event: { currentTarget: HTMLButtonElement }) => model.props.onSelectNode?.(node, event.currentTarget)} />}
         </s.Line>
         {!!panel && state.preview && (
           <s.Panel>

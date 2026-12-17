@@ -31,7 +31,6 @@ function field<K extends keyof Config>(key: K) {
 const fontFamily = field('fontFamily')
 const fontSize = field('fontSize')
 const showLineNumbers = field('showLineNumbers')
-const expandDepth = field('expandDepth')
 const tableMaxHeight = field('tableMaxHeight')
 const enabled = computed({
   get: () => names.filter(name => !config.value.plugins.some(entry => entry.id === name && entry.disabled)),
@@ -79,15 +78,6 @@ const enabled = computed({
         <label>
           Line numbers
           <input v-model="showLineNumbers" type="checkbox" role="switch">
-        </label>
-        <label>
-          Expand depth
-          <select v-model="expandDepth">
-            <option :value="undefined">Auto</option>
-            <option :value="-1">Collapsed</option>
-            <option :value="Infinity">All</option>
-            <option v-for="depth in [0, 1, 2, 3, 4, 5]" :key="depth" :value="depth">{{ depth }}</option>
-          </select>
         </label>
         <label class="slider">
           Table max height

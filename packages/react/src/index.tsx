@@ -1,5 +1,5 @@
 import type { JsonNode, PluginEntry } from '@jsonbloom/core'
-import type { Model, Preview, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
+import type { BooleanChange, Model, Preview, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
 import type { ComponentType, SyntheticEvent } from 'react'
 import { definePlugin } from '@jsonbloom/core'
 import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, tableOffset, viewer } from '@jsonbloom/ui'
@@ -10,7 +10,7 @@ import { Chart } from './chart'
 import { ColorValue, PalettePanel } from './color'
 import '@jsonbloom/ui/style.css'
 
-export { defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@jsonbloom/ui'
+export { type BooleanChange, defineViewPlugin, type IconMap, icons, type ViewPlugin } from '@jsonbloom/ui'
 export interface NodeProps { node: JsonNode }
 export interface ValueProps extends NodeProps { text: string }
 export type ReactPlugin = ViewPlugin<string | ComponentType> & {
@@ -133,7 +133,7 @@ export function JsonBloom(props: ViewerProps) {
   const [app] = useState(createViewerApp)
   const [popup, setPopup] = useState<Preview>()
   const [revision, refresh] = useReducer((n: number) => n + 1, 0)
-  const { data, icon, plugins, builtins, rules, renderers, expandDepth, tableMaxHeight, iframeOrigins, focusPath, onSelectNode } = props
+  const { data, icon, plugins, builtins, rules, renderers, expandDepth, tableMaxHeight, iframeOrigins, focusPath, onSelectNode, onChange } = props
   const documentModel = useMemo(() => createModel({
     data,
     plugins,
@@ -157,9 +157,15 @@ export function JsonBloom(props: ViewerProps) {
       tableMaxHeight,
       focusPath,
       onSelectNode,
+      onChange(change: BooleanChange) {
+        refresh()
+        onChange?.(change)
+      },
     },
   }), [
     documentModel,
+    revision,
+    onChange,
     icon,
     tableMaxHeight,
     focusPath,

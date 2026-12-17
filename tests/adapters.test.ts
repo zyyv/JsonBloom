@@ -2,7 +2,7 @@ import type { NodeProps } from '@jsonbloom/react'
 import { strict as assert } from 'node:assert'
 import { it } from 'node:test'
 import { defineReactPlugin, JsonBloom as ReactJson } from '@jsonbloom/react'
-import { defineViewPlugin } from '@jsonbloom/ui'
+import { createModel, defineViewPlugin } from '@jsonbloom/ui'
 import { JsonBloom as VueJson } from '@jsonbloom/vue'
 import { createElement } from 'react'
 import { renderToString as reactHtml } from 'react-dom/server'
@@ -173,4 +173,38 @@ it('bounds automatic expansion for deeply nested data', () => {
   }))
   assert.match(html, /Match below automatic expansion limit/)
   assert.ok(html.length < 200000)
+})
+
+it('updates the original array and reports the previous boolean and typed path', () => {
+  const data = {
+    flags: [false, true],
+  }
+  const model = createModel({ data })
+  const flag = () => model.root.children()[0].children()[1]
+  const change = model.toggleBoolean(flag())
+  assert.equal(change?.data, data)
+  assert.deepEqual(change, {
+    path: ['flags', 1],
+    previousValue: true,
+    value: false,
+    data,
+  })
+  assert.equal(data.flags[1], false)
+  assert.equal(flag().text, 'false')
+  assert.equal(model.toggleBoolean(flag())?.value, true)
+})
+
+it('reports a replacement for a boolean root and skips frozen properties', () => {
+  const model = createModel({ data: false })
+  assert.deepEqual(model.toggleBoolean(model.root), {
+    path: [],
+    previousValue: false,
+    value: true,
+    data: true,
+  })
+  assert.equal(model.root.value, true)
+  const frozen = createModel({
+    data: Object.freeze({ enabled: true }),
+  })
+  assert.equal(frozen.toggleBoolean(frozen.root.children()[0]), undefined)
 })

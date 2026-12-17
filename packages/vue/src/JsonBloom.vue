@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Preview } from '@jsonbloom/ui'
+import type { BooleanChange, Preview } from '@jsonbloom/ui'
 import type { ViewerProps } from './viewer'
 import { createModel, createPreview } from '@jsonbloom/ui'
 import { computed, onUnmounted, provide, shallowRef, watch } from 'vue'
@@ -8,6 +8,12 @@ import { viewerKey } from './viewer'
 import './style.css'
 
 const { theme, ...props } = defineProps<ViewerProps>()
+const emit = defineEmits<{ change: [change: BooleanChange] }>()
+const revision = shallowRef(0)
+function onChange(change: BooleanChange) {
+  revision.value++
+  emit('change', change)
+}
 const documentModel = computed(() => createModel({
   data: props.data,
   plugins: props.plugins,
@@ -18,11 +24,13 @@ const documentModel = computed(() => createModel({
 }))
 const model = computed(() => ({
   ...documentModel.value,
+  revision: revision.value,
   props: {
     ...documentModel.value.props,
     icon: props.icon,
     tableMaxHeight: props.tableMaxHeight,
     focusPath: props.focusPath,
+    onChange,
     onSelectNode: props.onSelectNode,
   },
 }))

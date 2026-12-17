@@ -117,7 +117,9 @@ Try editing `workspace.themeColor` or `colorSpaces` in the playground. Swatch bu
 
 Call `createInspector(options)(data)` on parsed JSON. Use `node.children(offset, limit)` to materialize a range. Array recognition checks the full array for consistency. Only the requested rows become nodes. Each inspection caches up to 4,096 child nodes. Treat nodes and data as immutable. Inspect a new root after editing data and keep detectors pure.
 
-Both viewers accept an optional `focusPath` array of zero-based child positions and an `onSelectNode(node)` callback to enable the row menu button. Child positions follow `Object.keys` order for objects. The callback receives the original key-based `node.path`.
+Boolean values are toggle buttons in the tree and table. Each toggle updates the original object or array in place and emits Vue **`@change`** or calls React **`onChange`** with a `BooleanChange` object containing `{ path, previousValue, value, data }`. For example, toggling `rows[0].active` gives the path `['rows', 0, 'active']`. For a boolean root, the path is `[]`. Assign the event's `data` back to your state to keep the new primitive value.
+
+Both viewers accept an optional `focusPath` array of zero-based child positions and an `onSelectNode(node, trigger)` callback to enable the row menu button. Child positions follow `Object.keys` order for objects. The callback receives the node with its original key-based `node.path` and the button that opened the actions.
 
 Built-ins recognize colors, HTTP(S) links and images, email, phone numbers, ISO timestamps, timestamp-like numeric fields, tags, palettes, numeric series and uniform flat records. Expand mixed structures recursively.
 

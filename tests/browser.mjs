@@ -127,6 +127,49 @@ async function test() {
       await button('Raw').click()
       const editor = page.getByRole('textbox')
       assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '13px')
+      await editor.fill('{\n}')
+      await editor.press('ArrowLeft')
+      await editor.press('Tab')
+      assert.equal(await editor.inputValue(), '{\n  }')
+      assert.ok(await editor.evaluate(el => el === document.activeElement && el.selectionStart === 4))
+      assert.equal(await editor.evaluate(el => getComputedStyle(el).outlineStyle), 'none')
+      await editor.selectText()
+      await editor.press('Tab')
+      assert.equal(await editor.inputValue(), '  {\n    }')
+      await editor.fill('{"enabled":false,"rows":[{"ok":true},{"ok":false}]}')
+      await button('Enhanced').click()
+      const booleanToggle = button('Toggle enabled')
+      const offColor = await booleanToggle.evaluate(el => getComputedStyle(el).color)
+      await booleanToggle.click()
+      assert.equal(await booleanToggle.getAttribute('aria-pressed'), 'true')
+      const on = await booleanToggle.evaluate(async (el) => {
+        const animations = el.getAnimations({ subtree: true })
+        await Promise.all(animations.map(animation => animation.finished))
+        return {
+          slides: animations.some(animation => animation.transitionProperty === 'transform'),
+          color: getComputedStyle(el).color,
+        }
+      })
+      assert.ok(on.slides)
+      assert.notEqual(on.color, offColor)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await booleanToggle.press('Space')
+      assert.equal(await booleanToggle.textContent(), 'false')
+      assert.equal(await booleanToggle.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await booleanToggle.press('Enter')
+      await button('table').click()
+      const cell = viewer.locator('table').getByRole('button', { name: 'Toggle rows.0.ok' })
+      await cell.click()
+      assert.equal(await cell.getAttribute('aria-pressed'), 'false')
+      await button('Raw').click()
+      assert.deepEqual(JSON.parse(await editor.inputValue()), {
+        enabled: true,
+        rows: [
+          { ok: false },
+          { ok: false },
+        ],
+      })
       await editor.fill('{')
       await page.getByRole('alert').waitFor()
       await editor.fill(JSON.stringify(data))
@@ -232,7 +275,6 @@ async function test() {
         'nav b',
         '.toolbar h1',
         '.config .toggle',
-        '.tools input',
         '.jb-chart strong',
         '.jb-toggle',
       ]) {
@@ -256,6 +298,17 @@ async function test() {
       await page.getByText('Show more · 30 of 1000').click()
       await page.getByText('Show more · 60 of 1000').waitFor()
       const find = page.getByRole('searchbox')
+      const trigger = button('JSON tools')
+      assert.equal(await find.count(), 0)
+      await trigger.hover()
+      await find.waitFor()
+      await page.mouse.move(0, 0)
+      await find.waitFor({ state: 'hidden' })
+      await page.keyboard.press('Meta+f')
+      assert.ok(await find.evaluate(el => el === document.activeElement))
+      await find.press('Escape')
+      await find.waitFor({ state: 'hidden' })
+      await page.keyboard.press('Control+f')
       await find.fill('999')
       const match = viewer.locator('[data-match="true"]')
       await match.getByText('999', { exact: true }).waitFor()
@@ -266,11 +319,28 @@ async function test() {
         ['key', 'id'],
         ['value', '999'],
       ]) {
-        await button(`Copy ${action}`).click()
-        await page.getByText(`Copied ${action}`, { exact: true }).waitFor()
+        const copyButton = match.getByRole('button', { name: `Copy ${action}`, exact: true })
+        assert.equal(await copyButton.evaluate(el => getComputedStyle(el).fontSize), '11px')
+        const width = await copyButton.evaluate(el => el.offsetWidth)
+        await copyButton.click()
+        await copyButton.locator('svg').waitFor()
+        assert.equal(await copyButton.locator('span').isVisible(), false)
+        assert.equal(await copyButton.evaluate(el => el.offsetWidth), width)
+        assert.equal(await match.locator('.node-copy button svg').count(), 1)
+        assert.equal(await match.getByRole('status').textContent(), '')
         assert.equal(await page.evaluate(() => window.lastCopy), expected)
       }
-      await button('Close').click()
+      await match.locator('.node-copy button svg').waitFor({ state: 'detached' })
+      assert.equal(await match.locator('.node-copy button span:visible').count(), 3)
+      assert.equal(await page.getByRole('dialog').count(), 0)
+      await page.keyboard.press('Escape')
+      await match.getByRole('group').waitFor({ state: 'hidden' })
+      assert.ok(await match.locator('.jb-node-menu').evaluate(el => el === document.activeElement))
+      await match.locator('.jb-node-menu').click()
+      await match.getByRole('group').waitFor()
+      await match.getByText('999', { exact: true }).click()
+      await match.getByRole('group').waitFor({ state: 'hidden' })
+      await page.keyboard.press('Meta+f')
       await find.fill('Pending')
       await match.getByText('"Pending"', { exact: true }).waitFor()
       await button('Next match').click()
@@ -280,6 +350,15 @@ async function test() {
       assert.equal(await viewer.locator('.jb-line').count(), 1)
       await page.getByRole('switch', { name: 'Line numbers' }).click()
       assert.equal(await viewer.locator('.jb-line').count(), 1)
+      await trigger.hover()
+      const depth = page.getByRole('combobox', { name: 'Expand depth' })
+      assert.equal(await depth.locator('option').count(), 9)
+      await depth.selectOption({ label: 'Depth 0' })
+      await viewer.locator('.jb-fold[aria-expanded=true]').first().waitFor()
+      assert.equal(await viewer.locator('.jb-fold[aria-expanded=true]').count(), 1)
+      await depth.selectOption({ label: 'Depth 1' })
+      await viewer.locator('.jb-fold[aria-expanded=true]').nth(1).waitFor()
+      assert.equal(await viewer.getByText('"Pending"', { exact: true }).count(), 0)
       await button('Expand all').click()
       await viewer.getByText('"Pending"', { exact: true }).first().waitFor()
       await button('Reset').click()
@@ -298,8 +377,14 @@ async function test() {
       buffer: Buffer.from(JSON.stringify(Array.from({ length: 6000 }, (_, i) => i))),
     })
     await page.getByText('large.json').waitFor()
+    await page.setViewportSize({ width: 375, height: 640 })
+    await button('JSON tools').click()
     await page.getByRole('searchbox').fill('5999')
     await page.locator('[data-match="true"]').getByText('5999', { exact: true }).waitFor()
+    const tools = page.locator('.tools')
+    assert.ok(await tools.evaluate(el => el.scrollWidth <= el.clientWidth))
+    assert.equal(await tools.evaluate(el => getComputedStyle(el).position), 'absolute')
+    assert.equal(await tools.evaluate(el => el.offsetTop), 8)
     await button('Raw').click()
     await page.getByRole('textbox').fill('{\n"x": }')
     await page.getByRole('alert').filter({ hasText: 'Line 2, column 6' }).waitFor()

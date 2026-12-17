@@ -43,7 +43,40 @@
 .jb-key { color: var(--jb-key, var(--jb-ink)) }
 .jb-string { color: var(--jb-string, var(--jb-unripe)) }
 .jb-number { color: var(--jb-number, var(--jb-regolith)) }
-.jb-boolean { color: var(--jb-boolean, var(--jb-constant)) }
+.jb .jb-boolean-toggle[aria-pressed] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  border-radius: .25em;
+  color: var(--jb-boolean-false, var(--jb-afterglow));
+}
+.jb .jb-boolean-toggle[aria-pressed=true] {
+  color: var(--jb-boolean-true, var(--jb-boolean, var(--jb-constant)));
+}
+.jb-boolean-toggle::before {
+  content: "";
+  width: 1.65em;
+  height: 1em;
+  border-radius: 1em;
+  background: currentColor;
+}
+.jb-boolean-toggle::after {
+  content: "";
+  position: absolute;
+  left: .15em;
+  width: .7em;
+  height: .7em;
+  border-radius: 50%;
+  background: var(--jb-panel);
+}
+.jb-boolean-toggle[aria-pressed=true]::after {
+  transform: translateX(.65em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jb-boolean-toggle { transition: color 150ms ease }
+  .jb-boolean-toggle::after { transition: transform 180ms cubic-bezier(.2, .8, .2, 1) }
+}
 .jb-null { color: var(--jb-null, var(--jb-afterglow)) }
 .jb-punctuation { color: var(--jb-punctuation, var(--jb-muted)) }
 .jb a { color: var(--jb-halo); text-underline-offset: 3px }
@@ -225,8 +258,6 @@
 .jb-scroll tr:hover {
   background: var(--jb-raised);
 }
-
-.jb button:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 1px;
+.jb :focus {
+  outline: none;
 }

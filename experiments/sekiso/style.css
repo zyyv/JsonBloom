@@ -12,7 +12,7 @@ article section+section h2:before{background:#3187e0}
 output{margin-left:auto;font:13px system-ui;color:#5d5a77}
 button{color:#5444c5;background:#f2efff;border:0;border-radius:7px;padding:7px 12px;cursor:pointer;white-space:nowrap}
 textarea,[data-slot=tree]{font:14px/1.9 ui-monospace,monospace;padding:16px 20px;width:100%;overflow:auto}
-textarea{display:block;resize:vertical;height:206px;border:0;color:#363251;outline-color:#6554d9}
+textarea{display:block;resize:vertical;height:206px;border:0;color:#363251;outline:none}
 [data-slot=tree]{line-height:2.35;overflow-wrap:anywhere}
 [data-slot=tree-row],details{padding-left:16px}
 summary{cursor:pointer}

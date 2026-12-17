@@ -17,6 +17,12 @@ export type ViewPlugin<I = string> = Plugin & {
 export function defineViewPlugin<const T extends ViewPlugin>(plugin: T) {
   return definePlugin(plugin)
 }
+export interface BooleanChange {
+  path: JsonNode['path']
+  previousValue: boolean
+  value: boolean
+  data: unknown
+}
 export interface ViewerOptions extends Options {
   icon?: IconMap
   data: unknown
@@ -24,7 +30,8 @@ export interface ViewerOptions extends Options {
   expandDepth?: number
   showLineNumbers?: boolean
   focusPath?: readonly number[]
-  onSelectNode?: (node: JsonNode) => void
+  onChange?: (change: BooleanChange) => void
+  onSelectNode?: (node: JsonNode, trigger: HTMLButtonElement) => void
   tableMaxHeight?: number
   plugins?: readonly PluginEntry<ViewPlugin<unknown>>[]
   builtins?: readonly ViewPlugin<unknown>[]
@@ -62,14 +69,36 @@ export function createModel(props: ViewerOptions & { renderers?: Record<string, 
       ? node.kind
       : undefined
   }
-  return {
+  const model = {
     root,
+    toggleBoolean,
     states,
     plugin,
     renderer,
     builtin,
     props,
   }
+  function toggleBoolean(node: JsonNode): BooleanChange | undefined {
+    const { parent, key, path, value: previousValue } = node
+    if (typeof previousValue !== 'boolean')
+      return
+    const value = !previousValue
+    if (parent && key !== null) {
+      const target = parent.value as object
+      if (!Object.hasOwn(target, key) || Reflect.get(target, key) !== previousValue || !Reflect.set(target, key, value))
+        return
+    }
+    const data = parent ? props.data : value
+    // Reinspect cached values and plugin matches while retaining branch state.
+    model.root = inspect(data)
+    return {
+      path: [...path],
+      previousValue,
+      value,
+      data,
+    }
+  }
+  return model
 }
 export type Model = ReturnType<typeof createModel>
 export interface ViewInput {

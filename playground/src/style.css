@@ -151,6 +151,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
   gap: 20px;
 }
 .preview {
+  position: relative;
   flex: 1;
   min-width: 0;
 }
@@ -173,7 +174,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
   color: var(--jb-halo);
   opacity: 0;
 }
-.preview .jb-line:hover > .jb-node-menu, .preview .jb .jb-node-menu:focus-visible { opacity: 1 }
+.preview .jb-line:hover > .jb-node-menu, .preview .jb .jb-node-menu:is(:focus-visible, [aria-expanded=true]) { opacity: 1 }
 .preview .jb .jb-node-menu:hover { background: var(--jb-halo-bg) }
 @media (hover: none) { .preview .jb .jb-node-menu { opacity: .8 } }
 

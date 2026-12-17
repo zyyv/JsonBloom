@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { JsonNode } from '@jsonbloom/core'
+import type { BooleanChange } from '@jsonbloom/ui'
 import { JsonBloom, SvgIcon } from '@jsonbloom/vue'
 import { computed, defineAsyncComponent, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { defaults } from './config'
 import ConfigPanel from './ConfigPanel.vue'
+import CopyActions from './CopyActions.vue'
 import { errorLocation } from './document'
 import { icons } from './icons'
 import sample from './sample.json'
@@ -14,15 +16,15 @@ const ReactViewer = defineAsyncComponent(() => import('./ReactViewer.vue'))
 const visual = shallowRef(true)
 const treeVersion = shallowRef(0)
 const config = shallowRef(defaults)
-const tools = useTemplateRef<InstanceType<typeof TreeTools>>('tools')
+const copyActions = useTemplateRef<InstanceType<typeof CopyActions>>('copyActions')
 const focusPath = shallowRef<number[]>()
 const fileName = shallowRef('sample.json')
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const preview = useTemplateRef<HTMLElement>('preview')
-function selectNode(node: JsonNode) {
-  tools.value?.select(node)
+function selectNode(node: JsonNode, trigger: HTMLButtonElement) {
+  copyActions.value?.toggle(node, trigger)
 }
-function setDepth(expandDepth: number) {
+function setDepth(expandDepth?: number) {
   config.value = { ...config.value, expandDepth }
   treeVersion.value++
 }
@@ -67,11 +69,29 @@ function validate() {
     error.value = errorLocation(source.value, cause) || 'Check the syntax'
   }
 }
+function changed(change: BooleanChange) {
+  draft = change.data
+  data.value = draft
+  source.value = JSON.stringify(draft, null, 2)
+}
 function update(event: Event) {
   source.value = (event.target as HTMLTextAreaElement).value
   pending.value = true
   clearTimeout(timer)
   timer = setTimeout(validate, 180)
+}
+function indent(event: KeyboardEvent) {
+  const editor = event.currentTarget as HTMLTextAreaElement
+  const { selectionStart: start, selectionEnd: end, value } = editor
+  if (start === end) {
+    editor.setRangeText('  ', start, end, 'end')
+  }
+  else {
+    const lineStart = value.slice(0, start).lastIndexOf('\n') + 1
+    const block = value.slice(lineStart, end).replace(/^(?=[\s\S])/gm, '  ')
+    editor.setRangeText(block, lineStart, end, 'select')
+  }
+  update(event)
 }
 function enhance() {
   if (pending.value)
@@ -184,14 +204,15 @@ async function copy() {
     <div class="workspace">
       <ConfigPanel v-if="visual" v-model="config" />
       <div ref="preview" class="preview" :style="previewStyle">
-        <TreeTools v-if="visual" ref="tools" :data="data" @focus="focusPath = $event" @depth="setDepth" />
-        <JsonBloom v-if="framework === 'Vue'" v-show="visual" :key="treeVersion" :theme="theme" v-bind="viewerConfig" :data="data" :iframe-origins="origins" />
-        <ReactViewer v-else v-show="visual" :key="treeVersion" :theme="theme" :config="viewerConfig" :data="data" />
+        <CopyActions v-if="visual" ref="copyActions" />
+        <TreeTools v-if="visual" :data="data" :expand-depth="config.expandDepth" @focus="focusPath = $event" @depth="setDepth" />
+        <JsonBloom v-if="framework === 'Vue'" v-show="visual" :key="treeVersion" :theme="theme" v-bind="viewerConfig" :data="data" :iframe-origins="origins" @change="changed" />
+        <ReactViewer v-else v-show="visual" :key="treeVersion" :theme="theme" :config="viewerConfig" :data="data" @change="changed" />
         <template v-if="!visual">
           <p v-if="error" role="alert">
             Invalid JSON. {{ error }}
           </p>
-          <textarea :value="source" aria-label="Edit JSON" spellcheck="false" @input="update" />
+          <textarea :value="source" aria-label="Edit JSON" spellcheck="false" @input="update" @keydown.tab.exact.prevent="indent" />
         </template>
       </div>
     </div>

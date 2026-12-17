@@ -128,7 +128,6 @@ body {
   tab-size:2;
   scrollbar-width:thin;
 }
-.source-body pre:focus-visible { outline:1px solid var(--jb-halo); outline-offset:-1px }
 @container (max-width:455px) {
   .source-body { display:block }
   .source-body .gutter { display:none }

@@ -1,3 +1,5 @@
+:focus { outline: none }
+
 .bloom-mark {
   width: 35px;
   height: 35px;

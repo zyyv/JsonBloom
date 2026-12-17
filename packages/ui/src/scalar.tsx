@@ -7,6 +7,19 @@ import type { Parts } from './view'
 import { Outlet } from '@sekiso/core/view'
 
 export function createScalar(model: Model, s: Parts) {
+  function BooleanToggle(node: JsonNode, text: string) {
+    const run = () => {
+      const change = model.toggleBoolean(node)
+      if (change)
+        model.props.onChange?.(change)
+    }
+    return (
+      <s.Boolean>
+        <Outlet name="button" action="boolean-toggle" title={`Toggle ${node.path.join('.') || 'root'}`} pressed={node.value} text={text} run={run} />
+      </s.Boolean>
+    )
+  }
+
   function extra(node: JsonNode) {
     const component = model.renderer(node)
     if (component)
@@ -46,7 +59,7 @@ export function createScalar(model: Model, s: Parts) {
       if (node.type === 'number')
         return <s.Number>{text}</s.Number>
       if (node.type === 'boolean')
-        return <s.Boolean>{text}</s.Boolean>
+        return BooleanToggle(node, text)
       if (node.type === 'null')
         return <s.Null>{text}</s.Null>
       return <s.String>{text}</s.String>
