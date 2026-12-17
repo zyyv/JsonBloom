@@ -187,6 +187,12 @@
 .jb-numbered .jb-line:hover::before {
   color: var(--accent);
 }
+.jb-annotation-image {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-left: 8px;
+}
 .jb-badge {
   display: inline-flex;
   align-items: center;

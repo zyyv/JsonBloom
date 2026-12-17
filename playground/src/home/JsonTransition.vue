@@ -54,7 +54,7 @@ onUnmounted(() => clearTimeout(timer))
           "version": <span class="string">"0.0.1"</span>,
         </div>
         <div class="field" style="--step: 2">
-          "icon": <span class="symbol"><SvgIcon :path="icons.palette" :size="15" /></span><span class="string">"palette"</span>,
+          "icon": <span class="symbol"><SvgIcon :path="icons.palette" :size="15" /></span><span class="string">"hugeicons:paint-board"</span>,
         </div>
         <div class="field" style="--step: 3">
           "color": <span class="swatch" /><span class="string">"#A19EC2"</span>,

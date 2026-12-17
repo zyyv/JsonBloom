@@ -7,6 +7,7 @@ import { builtins, createInspector, definePlugin } from '@jsonbloom/core'
 const builtinPlugins = new Set<Plugin>(builtins)
 
 export interface Annotation {
+  image?: string
   icon?: string
   text: string
   tone?: 'neutral' | 'success' | 'warning' | 'danger'

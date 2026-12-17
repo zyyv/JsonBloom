@@ -122,6 +122,9 @@ const outlets = {
   color: ColorValue,
   palette: PalettePanel,
   icon: Icon,
+  annotationImage: ({ src }: { src: string }) => (
+    <img key={src} className="jb-annotation-image" src={src} alt="" referrerPolicy="no-referrer" onError={e => e.currentTarget.hidden = true} />
+  ),
   button: Button,
   scrollPanel: ScrollView,
   native: Native,

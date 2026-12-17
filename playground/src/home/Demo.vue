@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { icons } from '@jsonbloom/plugin-icon'
+import { iconPlugin, icons } from '@jsonbloom/plugin-icon'
 import { JsonBloom } from '@jsonbloom/vue'
 import { shallowRef } from 'vue'
+import { iconify } from '../sample.json'
 import CopyButton from './CopyButton.vue'
 import { repo } from './repo'
 
 defineProps<{ theme: 'light' | 'dark' }>()
+const plugins = [
+  iconPlugin(),
+]
 const data = {
   name: 'JsonBloom',
   color: '#696685',
+  iconify,
   tags: ['Vue', 'React', 'TypeScript'],
   website: repo,
   active: true,
@@ -44,7 +49,7 @@ const enhanced = shallowRef(true)
       <CopyButton :text="raw" label="Copy JSON" />
     </div>
     <div class="sample">
-      <JsonBloom v-if="enhanced" :icon="icons" :data="data" :theme="theme" :expand-depth="1" show-line-numbers />
+      <JsonBloom v-if="enhanced" :icon="icons" :plugins="plugins" :data="data" :theme="theme" :expand-depth="2" show-line-numbers />
       <pre v-else>{{ raw }}</pre>
     </div>
   </section>

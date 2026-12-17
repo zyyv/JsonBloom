@@ -59,8 +59,15 @@ async function test() {
       }
     })
     page.setDefaultTimeout(4000)
+    await page.route('https://api.iconify.design/**', route => route.fulfill({
+      contentType: 'image/svg+xml',
+      body: route.request().url().includes('missing-icon.svg')
+        ? 'missing'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10"/></svg>',
+    }))
     await page.goto(server.resolvedUrls.local[0])
     await page.locator('#demo .jb').waitFor()
+    assert.equal(await page.locator('#demo .jb-annotation-image[src*="moon-slow-wind.svg"]').count(), 4)
     assert.equal(await page.locator('.hero .chart circle, .hero .chart polyline').count(), 0)
     assert.equal(await page.locator('.hero .chart path[d*="C"]').count(), 2)
     await page.getByRole('button', { name: 'Raw', exact: true }).click()
@@ -83,6 +90,8 @@ async function test() {
         tags: ['Vue', 'React'],
         status: 'Active',
         icon: 'palette',
+        weather: 'i-hugeicons-moon-slow-wind',
+        missing: 'hugeicons:missing-icon',
         image: new URL('/cover.svg', page.url()).href,
         url: new URL('/preview.html', page.url()).href,
         unsafe: 'javascript:alert(1)',
@@ -176,6 +185,11 @@ async function test() {
       await button('Enhanced').click()
       await page.locator('.jb-badge').first().waitFor()
       await checkBadge(page.locator('.jb-badge[data-tone=success]').first())
+      const previewIcon = viewer.locator('.jb-annotation-image[src*="moon-slow-wind.svg"]')
+      await previewIcon.evaluate(img => img.decode())
+      assert.equal(await previewIcon.isVisible(), true)
+      await viewer.locator('.jb-annotation-image[src*="missing-icon.svg"][hidden]').waitFor({ state: 'attached' })
+      assert.ok((await viewer.textContent()).includes('hugeicons:missing-icon'))
       const code = page.locator('pre.jb-pre code')
       const enabled = page.getByRole('checkbox', { name: 'code', exact: true })
       await enabled.uncheck()
@@ -216,7 +230,8 @@ async function test() {
       await button('Format').click()
       assert.match(await code.textContent(), /\n {2}return a \+ b;/)
       assert.equal(await page.locator('.jb-toggle svg path').count(), 3)
-      assert.equal(await page.locator('.jb-badge svg path').count(), 2)
+      assert.equal(await page.locator('.jb-badge svg path').count(), 1)
+      assert.equal(await viewer.getByText('"palette"', { exact: true }).count(), 1)
       assert.equal(await page.locator('.jb a svg path').count(), 4)
       assert.equal(await page.locator('.jb-tag').count(), 2)
       assert.equal(await page.locator('.jb-badge').first().textContent(), 'Active')

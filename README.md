@@ -101,7 +101,7 @@ Built-in SVGs live in [icons](packages/ui/src/icons). Playground code blocks sho
 
 Both adapters export `icons` and `IconMap`. A shared plugin can set `icon: icons.chart` for its annotation or panel toggle. An annotation can also provide its own `icon` per value. Native plugins still accept framework components. Use path data only, without SVG markup.
 
-Try changing `"icon": "palette"` to `"icon": "table"` in the playground. Its [icon plugin](packages/plugin-icon/src/index.ts) looks up known local names and leaves other values as ordinary JSON. The viewer never treats JSON strings as SVG markup.
+The [icon plugin](packages/plugin-icon/src/index.ts) checks only the string value. Bare names like `palette` stay plain text even in an `icon` field. It recognizes Iconify values in any field, including `hugeicons:moon-slow-wind` and `hugeicons-moon-slow-wind`, with or without the `i-` prefix. For known collections, the browser requests the named SVG from `api.iconify.design` as an image. The original text stays visible if loading fails. Disable the plugin to avoid external icon requests.
 
 ## Inspect colors
 
@@ -144,7 +144,7 @@ The [Core catalog](packages/core/src/plugins/index.ts) lists five built-ins in r
 | [chart](packages/core/src/plugins/chart.ts) | Built-in | Two or more finite numbers as a line chart |
 | [table](packages/plugin-table/src/index.ts) | `@jsonbloom/plugin-table` | Flat records with matching keys as a virtualized table |
 | [code](packages/plugin-code/src/detect.ts) | `@jsonbloom/plugin-code` | Flourite-assisted detection, Shiki highlighting and optional Prettier formatting. Snippets over 100,000 characters remain copyable as plain text. |
-| [icon](packages/plugin-icon/src/index.ts) | `@jsonbloom/plugin-icon` | Named local SVG preview |
+| [icon](packages/plugin-icon/src/index.ts) | `@jsonbloom/plugin-icon` | Iconify SVG previews |
 | [status](playground/src/plugins.ts) | Playground only | Status field with a badge |
 
 Install each optional plugin independently. Only `@jsonbloom/plugin-code` requires Vue 3.5+. For Vue, pass the following array to the viewer's `plugins` prop.

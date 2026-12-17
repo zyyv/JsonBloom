@@ -267,7 +267,7 @@ it('leaves snippets as escaped strings without a user plugin', async () => {
 
 it('loads both optional packages without a browser', async () => {
   const { codePlugin, codeProps } = await import('@jsonbloom/plugin-code')
-  const { iconPlugin, icons } = await import('@jsonbloom/plugin-icon')
+  const { iconPlugin } = await import('@jsonbloom/plugin-icon')
   const inspect = createInspector({
     plugins: [
       iconPlugin(),
@@ -278,11 +278,53 @@ it('loads both optional packages without a browser', async () => {
     assert.equal(create({ disabled: true }).disabled, true)
     assert.equal(create().disabled, undefined)
   }
-  const [icon, snippet] = inspect({ icon: 'palette', code: 'const answer = 42' }).children()
+  const [icon, snippet] = inspect({ icon: 'hugeicons:paint-board', code: 'const answer = 42' }).children()
   assert.equal(icon.pluginId, 'icon')
-  assert.deepEqual(iconPlugin().annotate(icon), { text: '', icon: icons.palette })
+  assert.match(iconPlugin().annotate(icon)?.image ?? '', /hugeicons\/paint-board\.svg/)
   assert.equal(snippet.pluginId, 'code')
   assert.equal(codeProps(snippet).language, 'JavaScript')
+  const plain = inspect({ icon: 'palette' }).children()[0]
+  assert.equal(iconPlugin().detect(plain), false)
+  assert.equal(iconPlugin().annotate(plain), undefined)
   for (const value of ['unknown', 'constructor', '__proto__'])
     assert.notEqual(inspect({ icon: value }).children()[0].pluginId, 'icon')
+})
+
+it('resolves Iconify values independently of the field name', async () => {
+  const { iconPlugin } = await import('@jsonbloom/plugin-icon')
+  const plugin = iconPlugin()
+  const inspect = createInspector({
+    plugins: [plugin],
+  })
+  for (const value of [
+    'i-hugeicons:moon-slow-wind',
+    'hugeicons:moon-slow-wind',
+    'i-hugeicons-moon-slow-wind',
+    'hugeicons-moon-slow-wind',
+    'mdi-light-home',
+    'fluent-emoji-high-contrast-sun',
+  ]) {
+    const node = inspect({ weather: value }).children()[0]
+    assert.equal(node.pluginId, 'icon')
+    const image = plugin.annotate(node)?.image
+    assert.ok(image)
+    const url = new URL(image)
+    assert.equal(url.origin, 'https://api.iconify.design')
+    assert.equal(url.pathname, value.includes('hugeicons')
+      ? '/hugeicons/moon-slow-wind.svg'
+      : `/${value.replace(/-([a-z]+)$/, '/$1')}.svg`)
+  }
+  for (const value of [
+    'unknown:moon',
+    'i-unknown-moon',
+    'mdi:',
+    'mdi--home',
+    'mdi:home:foo',
+    'mdi:../home',
+    'mdi:home?x',
+    'mdi:<svg>',
+    'palette',
+  ]) {
+    assert.notEqual(inspect({ weather: value }).children()[0].pluginId, 'icon')
+  }
 })

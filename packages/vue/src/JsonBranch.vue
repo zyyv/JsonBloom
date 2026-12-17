@@ -27,6 +27,16 @@ const outlets = {
   color: ColorValue,
   palette: PalettePanel,
   icon: Icon,
+  annotationImage: ({ src }: { src: string }) => h('img', {
+    key: src,
+    class: 'jb-annotation-image',
+    src,
+    alt: '',
+    referrerpolicy: 'no-referrer',
+    onError: (event: Event) => {
+      (event.currentTarget as HTMLImageElement).hidden = true
+    },
+  }),
   scrollPanel: ({ node, panel }: { node: JsonNode, panel: Panel }) => h(ScrollPanel, {
     model: props.model,
     node,

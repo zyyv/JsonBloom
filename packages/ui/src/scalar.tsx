@@ -20,11 +20,19 @@ export function createScalar(model: Model, s: Parts) {
     )
   }
 
-  function extra(node: JsonNode) {
+  function extra(node: JsonNode, literal = true) {
     const component = model.renderer(node)
     if (component)
       return <Outlet name="native" component={component} node={node} />
     const badge = model.plugin(node)?.annotate?.(node)
+    if (badge?.image) {
+      return (
+        <>
+          {!literal && <s.String>{node.text}</s.String>}
+          <Outlet name="annotationImage" src={badge.image} />
+        </>
+      )
+    }
     if (badge) {
       const icon = badge.icon ?? model.plugin(node)?.icon
       return (
@@ -46,7 +54,7 @@ export function createScalar(model: Model, s: Parts) {
       return <Outlet name="native" component={item} node={node} />
     const component = model.plugin(node)?.valueView
     const kind = model.builtin(node)
-    const hint = extra(node)
+    const hint = extra(node, literal)
     if (!literal && hint)
       return hint
     function content() {

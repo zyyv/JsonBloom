@@ -73,10 +73,11 @@ const custom = [
   {
     name: 'Icon',
     icon: icons.sparkle,
-    description: 'Match an icon field to a local Hugeicons symbol. Unknown names stay visible as plain text.',
+    description: 'Preview Iconify names in any field. Plain names stay visible as text.',
     data: {
-      icon: 'palette',
-      fallback: { icon: 'unknown' },
+      icon: 'hugeicons:paint-board',
+      weather: 'i-hugeicons-moon-slow-wind',
+      fallback: { icon: 'palette' },
     },
   },
   {
