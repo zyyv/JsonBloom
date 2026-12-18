@@ -30,9 +30,12 @@ Hover a row or tab to its **···** button to copy its JSON value, key or JSONP
 - `@jsonbloom/core` provides the framework-independent inspector, semantic plugins and chart coordinates.
 - `@jsonbloom/ui` owns the Sekiso tree view, shared badges, preview logic and styles.
 - `@jsonbloom/vue` provides the Vue 3.5+ component and native Vue plugin hooks.
+- `@jsonbloom/plugin-json-string` expands stringified objects and arrays as read-only trees.
+- `@jsonbloom/plugin-base64` decodes UTF-8 text and raster images locally.
+- `@jsonbloom/plugin-markdown` renders formatted text without activating embedded HTML or remote resources.
 - `@jsonbloom/plugin-code` provides code detection, highlighting and formatting.
 - `@jsonbloom/plugin-icon` provides named SVG previews.
-- `@jsonbloom/plugin-table` aligns matching records by key and renders a virtualized table.
+- `@jsonbloom/plugin-table` aligns records with optional fields by key and renders a virtualized table.
 - `@jsonbloom/react` provides the React 19 component and native React plugin hooks.
 
 These examples use local workspace packages. Each application needs only its framework adapter and the matching stylesheet. The two adapters share the inspector and Sekiso view. They mount links, buttons, interactive SVG charts and scroll containers through framework outlets.
@@ -103,6 +106,29 @@ Both adapters export `icons` and `IconMap`. A shared plugin can set `icon: icons
 
 The [icon plugin](packages/plugin-icon/src/index.ts) checks only the string value. Bare names like `palette` stay plain text even in an `icon` field. It recognizes Iconify values in any field, including `hugeicons:moon-slow-wind` and `hugeicons-moon-slow-wind`, with or without the `i-` prefix. For known collections, the browser requests the named SVG from `api.iconify.design` as an image. The original text stays visible if loading fails. Disable the plugin to avoid external icon requests.
 
+## String previews
+
+Open **previews** in the playground sample. Choose **JSON**, **Base64** or **Markdown** beside a value to open its panel. Long literals scroll horizontally. The row menu copies the original JSON literal with quotes. **Copy** inside a panel writes the decoded JSON text, decoded UTF-8 text or Markdown source.
+
+Register any subset with either framework. Pass the array as `:plugins="plugins"` in Vue or `plugins={plugins}` in React. The adapter stylesheet includes the panel styles.
+
+```ts
+import { base64Plugin } from '@jsonbloom/plugin-base64'
+import { jsonStringPlugin } from '@jsonbloom/plugin-json-string'
+import { markdownPlugin } from '@jsonbloom/plugin-markdown'
+
+const plugins = [
+  jsonStringPlugin({ maxDepth: 3 }),
+  base64Plugin(),
+  markdownPlugin(),
+]
+```
+
+- **JSON** recognizes complete objects and arrays. Nested trees use their own folding and paging state. Only the JSON string detector runs inside them. The default limit is three encoded layers, capped at eight. Set `maxDepth: 0` to disable it. The tree uses JavaScript number precision. Copy preserves the original digits and whitespace.
+- **Base64** accepts canonical standard Base64 and supported Base64 data URLs. It checks PNG, JPEG, GIF and WebP signatures and rejects mismatched image types. For short or ambiguous text use a field ending in `base64` or `b64`. Plain input without a hint needs at least eight characters and padding, decoded whitespace, punctuation or non-ASCII text.
+- **Markdown** recognizes headings, fenced code, quotes, lists, bold text, links and fields named `markdown`, `md` or `readme`. It parses on first open. HTML stays literal, links show their labels and images show alt text. Rendering stops after 48 levels.
+- JSON and Base64 detection skip strings over 1,048,576 UTF-16 code units. Markdown skips strings over 65,536. Disable individual plugins under **User plugins** or with `{ disabled: true }`. The code plugin can still recognize source snippets when a preview is disabled.
+
 ## Inspect colors
 
 The `color` plugin shows a swatch beside each color value. Click the swatch or focus it and press Enter to inspect the color. Escape or a click outside dismisses the popover. Choose **Palette** beside an array and select a color to compare values without changing the JSON. Long palettes load 32 entries at a time.
@@ -124,7 +150,7 @@ Boolean values are toggle buttons in the tree and table. Each toggle updates the
 
 Both viewers accept an optional `focusPath` array of zero-based child positions and an `onSelectNode(node, trigger)` callback to enable the row menu button. Child positions follow `Object.keys` order for objects. The callback receives the node with its original key-based `node.path` and the button that opened the actions.
 
-Built-ins recognize colors, HTTP(S) links and images, email, phone numbers, ISO timestamps, timestamp-like numeric fields, tags, palettes, numeric series and uniform flat records. Expand mixed structures recursively.
+Built-ins recognize colors, HTTP(S) links and images, email, phone numbers, ISO timestamps, timestamp-like numeric fields, tags, palettes and numeric series. The optional table plugin recognizes arrays of records. Expand mixed structures recursively.
 
 - `plugins` adds detectors returning a score, boolean or `{ score, meta }`. The winning metadata is available on `node.meta`. Optional `types` restricts the plugin to specific JSON types. True scores 100. User plugins run first. Built-ins run only if no user plugin matches.
 - `rules` maps dot paths to plugin IDs or false. A wildcard matches one segment. More specific paths win. Forced plugins must still pass their shape checks.
@@ -142,7 +168,7 @@ The [Core catalog](packages/core/src/plugins/index.ts) lists five built-ins in r
 | [timestamp](packages/core/src/plugins/timestamp.ts) | Built-in | ISO date-time or timestamp field with a UTC hint |
 | [tags](packages/core/src/plugins/tags.ts) | Built-in | String arrays in tag-like fields with inline badges for short lists |
 | [chart](packages/core/src/plugins/chart.ts) | Built-in | Two or more finite numbers as a line chart |
-| [table](packages/plugin-table/src/index.ts) | `@jsonbloom/plugin-table` | Flat records with matching keys as a virtualized table |
+| [table](packages/plugin-table/src/index.ts) | `@jsonbloom/plugin-table` | Virtualized records with optional and mixed-type fields |
 | [code](packages/plugin-code/src/detect.ts) | `@jsonbloom/plugin-code` | Flourite-assisted detection, Shiki highlighting and optional Prettier formatting. Snippets over 100,000 characters remain copyable as plain text. |
 | [icon](packages/plugin-icon/src/index.ts) | `@jsonbloom/plugin-icon` | Iconify SVG previews |
 | [status](playground/src/plugins.ts) | Playground only | Status field with a badge |
@@ -163,7 +189,13 @@ const plugins = [
 ]
 ```
 
-To enable tables in Vue or React, import `tablePlugin` and its stylesheet and pass `[tablePlugin()]` to the viewer. Without registration, arrays of records remain ordinary JSON. The `tableRows`, `rowWindow` and `tableOffset` helpers now come from `@jsonbloom/plugin-table`.
+To enable tables in Vue or React, import `tablePlugin` and its stylesheet and pass `[tablePlugin()]` to the viewer. Without registration, arrays of records remain ordinary JSON.
+
+Table detection looks for a field shared by at least two records. Empty objects are allowed. A single populated record with a scalar field also qualifies. Arrays mixing records with primitives, nulls or arrays stay in the tree. For records with completely disjoint keys, use a rule such as `{ rows: 'table' }`.
+
+Opening a table collects keys across all rows in first-seen order and caches them for scrolling. A **?** marks optional columns. Hover a header to see its observed JSON types, for example `note?: null | string`. Missing cells show **—**. Explicit nulls, empty strings, zero and false keep their values. Nested objects and arrays show their field or item counts. Expand the JSON tree to inspect them.
+
+`tableColumns(records)` returns each key, its observed types and whether it is optional. `tableRows(nodes, keys)` returns aligned cells, with `undefined` for missing fields. Omit keys to infer them from the supplied nodes. For a virtual window, pass the full column key list. Both helpers, `rowWindow` and `tableOffset` are exported by `@jsonbloom/plugin-table`.
 
 React can use `iconPlugin()` and `tablePlugin()` directly. The code block uses a Vue custom element. See [ReactViewer.vue](playground/src/ReactViewer.vue) for the React `valueView` using `codeProps`.
 
@@ -295,7 +327,7 @@ pnpm build:play
 pnpm test:browser
 ```
 
-The benchmark measures first inspection, the median of 25 repeated reads and 100 overlapping table windows for 10,000, 100,000 and 1,000,000 rows. It excludes browser layout and paint. CI checks the cache and row results and reports timings without enforcing hardware-dependent thresholds.
+The benchmark measures first inspection, column inference, the median of 25 repeated reads and 100 overlapping table windows for 10,000, 100,000 and 1,000,000 rows. It excludes browser layout and paint. CI checks the cache and row results and reports timings without enforcing hardware-dependent thresholds.
 
 Use `TEST_DEV=1 pnpm test:browser` to test the development server. Keep `@ui-sdk/core` external in all package builds so the primitive and the adapters share one runtime store.
 

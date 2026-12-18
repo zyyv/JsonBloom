@@ -2,7 +2,7 @@
 
 import type { JsonNode } from '@jsonbloom/core'
 import type { KNode } from '@sekiso/core/view'
-import type { ViewInput } from './model'
+import type { Model, ViewInput } from './model'
 import { createApp } from '@sekiso/core/app'
 import { createI18n } from '@sekiso/core/i18n'
 import { defineTheme } from '@sekiso/core/theme'
@@ -95,6 +95,10 @@ export const viewer = defineView(primitive, {
 }, ({ input: { model, refresh, viewport } }, s) => {
   if (viewport)
     return viewport.panel.render(model, viewport, s)
+  return renderTree(model, refresh, s)
+})
+
+function renderTree(model: Model, refresh: () => void, s: Parts): KNode {
   const { scalar, extra } = createScalar(model, s)
   let lineCount = 0
   function branch(node: JsonNode, comma = false, tracking = false): KNode {
@@ -128,7 +132,37 @@ export const viewer = defineView(primitive, {
     const open = target !== undefined || (state.expanded ?? (model.props.expandDepth === undefined
       ? inline || !depth || (depth === 1 && !array)
       : depth <= Math.min(model.props.expandDepth, 64) && lineCount < 2000))
-    const panel = plugin?.panel || plugin?.scrollPanel || kind === 'chart' || kind === 'palette'
+    const panel = plugin?.preview || plugin?.panel || plugin?.scrollPanel || kind === 'chart' || kind === 'palette'
+    function renderPanel() {
+      if (plugin?.panel)
+        return <Outlet name="native" component={plugin.panel} node={node} />
+      if (plugin?.scrollPanel)
+        return <Outlet name="scrollPanel" panel={plugin.scrollPanel} node={node} />
+      if (kind === 'palette' || kind === 'chart')
+        return <Outlet name={kind} node={node} />
+
+      const content = model.panelContent(node)
+      if (!content)
+        return
+      async function copy(text: string) {
+        try {
+          await navigator.clipboard.writeText(text)
+          change({ copyStatus: 'Copied' })
+        }
+        catch {
+          change({ copyStatus: 'Copy failed' })
+        }
+      }
+      const text = content.copy
+      return (
+        <>
+          {text !== undefined && <Outlet name="button" action="copy-preview" text={state.copyStatus ?? 'Copy'} title={`Copy ${node.kind} preview`} run={() => copy(text)} />}
+          {'tree' in content
+            ? renderTree(content.tree, refresh, s)
+            : <Outlet name="content" element={content.element} />}
+        </>
+      )
+    }
     const close = (array ? ']' : '}') + (comma ? ',' : '')
     const multiline = group && open && node.count > 0 && !inline
     lineCount += multiline ? 2 : 1
@@ -141,6 +175,9 @@ export const viewer = defineView(primitive, {
     return (
       <s.Branch key={path} vars={vars}>
         <s.Line data={{
+          encoded: plugin?.preview && node.text.length > 180
+            ? 'true'
+            : undefined,
           match: selected ? 'true' : undefined,
         }}
         >
@@ -184,29 +221,14 @@ export const viewer = defineView(primitive, {
                   ? resolveIcon(model.props.icon, plugin.iconKey)
                   : plugin?.icon}
               pressed={!!state.preview}
-              run={() => change({ preview: !state.preview })}
+              run={() => change({ preview: !state.preview, copyStatus: undefined })}
             />
           )}
           {group && extra(node)}
           {selected && focus.length > depth && <s.Hint>Match below automatic expansion limit</s.Hint>}
           {model.props.onSelectNode && <Outlet name="button" action="node-menu" title={`Copy options for ${node.key ?? 'root'}`} text="···" run={(event: { currentTarget: HTMLButtonElement }) => model.props.onSelectNode?.(node, event.currentTarget)} />}
         </s.Line>
-        {!!panel && state.preview && (
-          <s.Panel>
-            {plugin?.panel
-              ? <Outlet name="native" component={plugin.panel} node={node} />
-              : plugin?.scrollPanel
-                ? <Outlet name="scrollPanel" panel={plugin.scrollPanel} node={node} />
-                : (
-                    <Outlet
-                      name={kind === 'palette'
-                        ? 'palette'
-                        : 'chart'}
-                      node={node}
-                    />
-                  )}
-          </s.Panel>
-        )}
+        {!!panel && state.preview && <s.Panel>{renderPanel()}</s.Panel>}
         {multiline && (
           <>
             <s.Children>
@@ -221,4 +243,4 @@ export const viewer = defineView(primitive, {
     )
   }
   return branch(model.root, false, true)
-})
+}

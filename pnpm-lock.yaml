@@ -220,6 +220,9 @@ catalogs:
     magic-color:
       specifier: 2.4.0
       version: 2.4.0
+    mdast-util-from-markdown:
+      specifier: 2.1.0
+      version: 2.1.0
     playwright-core:
       specifier: ^1.66.0
       version: 1.66.0
@@ -267,12 +270,21 @@ importers:
       '@jsonbloom/core':
         specifier: workspace:*
         version: link:packages/core
+      '@jsonbloom/plugin-base64':
+        specifier: workspace:*
+        version: link:packages/plugin-base64
       '@jsonbloom/plugin-code':
         specifier: workspace:*
         version: link:packages/plugin-code
       '@jsonbloom/plugin-icon':
         specifier: workspace:*
         version: link:packages/plugin-icon
+      '@jsonbloom/plugin-json-string':
+        specifier: workspace:*
+        version: link:packages/plugin-json-string
+      '@jsonbloom/plugin-markdown':
+        specifier: workspace:*
+        version: link:packages/plugin-markdown
       '@jsonbloom/plugin-table':
         specifier: workspace:*
         version: link:packages/plugin-table
@@ -331,6 +343,15 @@ importers:
         specifier: 'catalog:'
         version: 2.4.0
 
+  packages/plugin-base64:
+    dependencies:
+      '@jsonbloom/core':
+        specifier: workspace:*
+        version: link:../core
+      '@jsonbloom/ui':
+        specifier: workspace:*
+        version: link:../ui
+
   packages/plugin-code:
     dependencies:
       '@jsonbloom/core':
@@ -366,6 +387,27 @@ importers:
       '@jsonbloom/ui':
         specifier: workspace:*
         version: link:../ui
+
+  packages/plugin-json-string:
+    dependencies:
+      '@jsonbloom/core':
+        specifier: workspace:*
+        version: link:../core
+      '@jsonbloom/ui':
+        specifier: workspace:*
+        version: link:../ui
+
+  packages/plugin-markdown:
+    dependencies:
+      '@jsonbloom/core':
+        specifier: workspace:*
+        version: link:../core
+      '@jsonbloom/ui':
+        specifier: workspace:*
+        version: link:../ui
+      mdast-util-from-markdown:
+        specifier: 'catalog:'
+        version: 2.1.0
 
   packages/plugin-table:
     dependencies:
@@ -432,12 +474,21 @@ importers:
 
   playground:
     dependencies:
+      '@jsonbloom/plugin-base64':
+        specifier: workspace:*
+        version: link:../packages/plugin-base64
       '@jsonbloom/plugin-code':
         specifier: workspace:*
         version: link:../packages/plugin-code
       '@jsonbloom/plugin-icon':
         specifier: workspace:*
         version: link:../packages/plugin-icon
+      '@jsonbloom/plugin-json-string':
+        specifier: workspace:*
+        version: link:../packages/plugin-json-string
+      '@jsonbloom/plugin-markdown':
+        specifier: workspace:*
+        version: link:../packages/plugin-markdown
       '@jsonbloom/plugin-table':
         specifier: workspace:*
         version: link:../packages/plugin-table

@@ -1,10 +1,48 @@
 import type { JsonNode } from '@jsonbloom/core'
 
-// JSON object insertion order can differ between rows of the same table.
-export function tableRows(records: JsonNode[], keys = Object.keys(records[0]?.value as object ?? {})) {
+export interface TableColumn {
+  key: string
+  types: JsonNode['type'][]
+  optional: boolean
+}
+
+function valueType(value: unknown): JsonNode['type'] {
+  if (value === null)
+    return 'null'
+  return Array.isArray(value)
+    ? 'array'
+    : typeof value as JsonNode['type']
+}
+
+// Inspect raw records once, without materializing off-screen nodes or running their plugins.
+export function tableColumns(records: readonly Record<string, unknown>[]): TableColumn[] {
+  const fields = new Map<string, { types: Set<JsonNode['type']>, count: number }>()
+  for (const row of records) {
+    for (const key of Object.keys(row)) {
+      let field = fields.get(key)
+      if (!field) {
+        field = {
+          types: new Set(),
+          count: 0,
+        }
+        fields.set(key, field)
+      }
+      field.types.add(valueType(row[key]))
+      field.count++
+    }
+  }
+  return Array.from(fields, ([key, field]) => ({
+    key,
+    types: [...field.types],
+    optional: field.count < records.length,
+  }))
+}
+
+export function tableRows(records: JsonNode[], keys?: readonly string[]) {
+  const columns = keys ?? tableColumns(records.map(record => record.value as Record<string, unknown>)).map(column => column.key)
   return records.map((record) => {
     const cells = new Map(record.children().map(cell => [cell.key, cell]))
-    return keys.map(key => cells.get(key)!)
+    return columns.map(key => cells.get(key))
   })
 }
 

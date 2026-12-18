@@ -46,6 +46,7 @@ catalog:
   '@ui-sdk/core': 0.1.0-beta.17
   flourite: 1.3.0
   magic-color: 2.4.0
+  mdast-util-from-markdown: 2.1.0
   playwright-core: ^1.66.0
   prettier: ^3.6.2
   react: ^19.3.1

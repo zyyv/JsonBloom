@@ -101,7 +101,16 @@ async function test() {
       },
       palette: ['#abc', 'rgb(255 0 0 / 50%)', 'oklch(62% 0.18 270)'],
       series: [2, 4, 6],
-      rows: Array.from({ length: 1000 }, (_, i) => ({ id: i, status: 'Pending' })),
+      rows: Array.from({ length: 1000 }, (_, i) => ({
+        id: i,
+        status: 'Pending',
+        ...(i === 1 && { note: null }),
+        ...(i === 999 && {
+          note: 'late',
+          details: { ok: true },
+          tags: ['A', 'B'],
+        }),
+      })),
     }
     for (const framework of ['Vue', 'React']) {
       await button(framework).click()
@@ -145,6 +154,34 @@ async function test() {
       await editor.selectText()
       await editor.press('Tab')
       assert.equal(await editor.inputValue(), '  {\n    }')
+      const payload = '{"active":true,"items":[1,2]}'
+      await editor.fill(JSON.stringify({
+        payload,
+        base64: 'SGVsbG8sIEpzb25CbG9vbSE=',
+        markdown: '## Notes\n\n**Ready** <img src=x onerror=alert(1)> ![alt](https://example.org/a.png)'.padEnd(300, ' '),
+        thumbnail: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      }))
+      await button('Enhanced').click()
+      await button('JSON').press('Enter')
+      await button('items').click()
+      assert.equal(await button('items').getAttribute('aria-expanded'), 'true')
+      assert.equal(await button('Toggle active').count(), 0)
+      await button('Copy JSON preview').click()
+      assert.equal(await page.evaluate(() => window.lastCopy), payload)
+      await button('JSON').press('Space')
+      await button('Copy JSON preview').waitFor({ state: 'detached' })
+      await button('Base64').first().click()
+      await button('Copy Base64 preview').click()
+      assert.equal(await page.evaluate(() => window.lastCopy), 'Hello, JsonBloom!')
+      await button('Base64').last().click()
+      await viewer.getByAltText('Decoded Base64 image').evaluate(img => img.decode())
+      const source = viewer.locator('.jb-line[data-encoded] > .jb-string')
+      assert.ok(await source.evaluate(el => el.scrollWidth > el.clientWidth))
+      await button('Markdown').click()
+      await viewer.getByRole('heading', { name: 'Notes' }).waitFor()
+      assert.equal(await viewer.locator('article strong').textContent(), 'Ready')
+      assert.equal(await viewer.locator('article img').count(), 0)
+      await button('Raw').click()
       await editor.fill('{"enabled":false,"rows":[{"ok":true},{"ok":false}]}')
       await button('Enhanced').click()
       const booleanToggle = button('Toggle enabled')
@@ -299,10 +336,27 @@ async function test() {
       await page.locator('.jb-chart small').first().filter({ hasText: '#' }).waitFor()
       await button('table').click()
       const scroll = page.locator('.jb-scroll')
+      assert.deepEqual(await scroll.locator('th').allTextContents(), [
+        'id',
+        'status',
+        'note?',
+        'details?',
+        'tags?',
+      ])
+      assert.equal(await scroll.locator('th').nth(2).getAttribute('title'), 'note?: null | string')
+      assert.equal(await scroll.locator('tr[data-index="0"] td').nth(2).textContent(), '—')
+      assert.equal(await scroll.locator('tr[data-index="1"] td').nth(2).textContent(), 'null')
       await scroll.evaluate((el) => {
         el.scrollTop = el.scrollHeight
       })
       await page.locator('tr[data-index="999"]').waitFor()
+      assert.deepEqual(await scroll.locator('tr[data-index="999"] td').allTextContents(), [
+        '999',
+        'Pending',
+        'late',
+        'Object(1)',
+        'Array(2)',
+      ])
       assert.equal(await page.locator('table').getAttribute('aria-rowcount'), '1001')
       assert.equal(await page.locator('tr[data-index="999"]').getAttribute('aria-rowindex'), '1001')
       assert.equal(await page.locator('tr[data-index="999"]').evaluate(el => el.offsetHeight), 40)

@@ -3,8 +3,11 @@
   "type": "module",
   "private": true,
   "dependencies": {
+    "@jsonbloom/plugin-base64": "workspace:*",
     "@jsonbloom/plugin-code": "workspace:*",
     "@jsonbloom/plugin-icon": "workspace:*",
+    "@jsonbloom/plugin-json-string": "workspace:*",
+    "@jsonbloom/plugin-markdown": "workspace:*",
     "@jsonbloom/plugin-table": "workspace:*"
   }
 }

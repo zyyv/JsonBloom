@@ -1,10 +1,10 @@
 import type { JsonNode, PluginEntry } from '@jsonbloom/core'
-import type { BooleanChange, Model, Preview, ScrollPanel, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
-import type { ComponentType, SyntheticEvent } from 'react'
+import type { BooleanChange, ContentElement, Model, Preview, ScrollPanel, ViewerOptions, ViewInput, ViewPlugin } from '@jsonbloom/ui'
+import type { ComponentType, ReactElement, SyntheticEvent } from 'react'
 import { definePlugin } from '@jsonbloom/core'
-import { contactHref, createModel, createPreview, createViewerApp, resolveIcon, viewer } from '@jsonbloom/ui'
+import { contactHref, createModel, createPreview, createViewerApp, renderContent, resolveIcon, viewer } from '@jsonbloom/ui'
 import { Sekiso, View } from '@sekiso/react'
-import { createContext, useContext, useEffect, useMemo, useReducer, useState } from 'react'
+import { createContext, createElement, useContext, useEffect, useMemo, useReducer, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Chart } from './chart'
 import { ColorValue, PalettePanel } from './color'
@@ -119,6 +119,7 @@ function Native({ component: Component, node, text }: NodeProps & { component: C
 }
 // Sekiso registers named outlets as a heterogeneous dictionary.
 const outlets = {
+  content: ({ element }: { element: ContentElement }) => renderContent<ReactElement>(element, (tag, attrs, children) => createElement(tag, attrs, ...children)),
   color: ColorValue,
   palette: PalettePanel,
   icon: Icon,

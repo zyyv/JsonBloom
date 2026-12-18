@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { JsonNode } from '@jsonbloom/core'
-import type { Model, ScrollPanel as Panel } from '@jsonbloom/ui'
-import type { Component } from 'vue'
-import { createViewerApp, viewer } from '@jsonbloom/ui'
+import type { ContentElement, Model, ScrollPanel as Panel } from '@jsonbloom/ui'
+import type { Component, VNode } from 'vue'
+import { createViewerApp, renderContent, viewer } from '@jsonbloom/ui'
 import { Sekiso, View } from '@sekiso/vue'
 import { h, shallowRef } from 'vue'
 import ColorValue from './ColorValue.vue'
@@ -24,6 +24,7 @@ function Icon({ icon }: { icon: string | Component }) {
     : h(icon, { 'width': 14, 'height': 14, 'aria-hidden': true })
 }
 const outlets = {
+  content: ({ element }: { element: ContentElement }) => renderContent<VNode>(element, (tag, attrs, children) => h(tag, attrs, children)),
   color: ColorValue,
   palette: PalettePanel,
   icon: Icon,

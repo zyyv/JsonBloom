@@ -4,7 +4,7 @@ import { table } from './detect'
 import { renderTable, tableOffset } from './table'
 import './style.css'
 
-export { rowWindow, tableRows } from './rows'
+export { rowWindow, type TableColumn, tableColumns, tableRows } from './rows'
 export { tableOffset } from './table'
 
 const scrollPanel: ScrollPanel = {

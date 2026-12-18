@@ -1,5 +1,6 @@
 import type { JsonNode, Options, Plugin, PluginEntry } from '@jsonbloom/core'
 import type { KNode } from '@sekiso/core/view'
+import type { PanelContent } from './content'
 import type { IconMap } from './icons'
 import type { Parts } from './view'
 import { builtins, createInspector, definePlugin } from '@jsonbloom/core'
@@ -26,6 +27,7 @@ export type ViewPlugin<I = string> = Plugin & {
   scrollPanel?: ScrollPanel
   iconKey?: keyof IconMap
   icon?: I
+  preview?: (node: JsonNode) => PanelContent
   annotate?: (node: JsonNode) => Annotation | undefined
   inline?: (node: JsonNode) => boolean
 }
@@ -62,12 +64,23 @@ export type NativePlugin = ViewPlugin<unknown> & {
 export interface BranchState {
   expanded?: boolean
   preview?: boolean
+  copyStatus?: string
   limit?: number
 }
 
-export function createModel(props: ViewerOptions & { renderers?: Record<string, unknown> }) {
+export function createModel(props: ViewerOptions & { renderers?: Record<string, unknown>, readOnly?: boolean }) {
   const inspect = createInspector(props)
   const root = inspect(props.data)
+  const previews = new WeakMap<JsonNode, PanelContent>()
+  function panelContent(node: JsonNode) {
+    const cached = previews.get(node)
+    if (cached)
+      return cached
+    const content = plugin(node)?.preview?.(node)
+    if (content)
+      previews.set(node, content)
+    return content
+  }
   const states = new Map<string, BranchState>()
   function plugin(node: JsonNode): NativePlugin | undefined {
     return node.pluginId === undefined
@@ -88,6 +101,7 @@ export function createModel(props: ViewerOptions & { renderers?: Record<string, 
   }
   const model = {
     root,
+    panelContent,
     toggleBoolean,
     states,
     plugin,
@@ -97,7 +111,7 @@ export function createModel(props: ViewerOptions & { renderers?: Record<string, 
   }
   function toggleBoolean(node: JsonNode): BooleanChange | undefined {
     const { parent, key, path, value: previousValue } = node
-    if (typeof previousValue !== 'boolean')
+    if (props.readOnly || typeof previousValue !== 'boolean')
       return
     const value = !previousValue
     if (parent && key !== null) {

@@ -66,8 +66,11 @@ export function createScalar(model: Model, s: Parts) {
         return <Outlet name="color" node={node} text={text} />
       if (node.type === 'number')
         return <s.Number>{text}</s.Number>
-      if (node.type === 'boolean')
-        return BooleanToggle(node, text)
+      if (node.type === 'boolean') {
+        return model.props.readOnly
+          ? <s.Boolean>{text}</s.Boolean>
+          : BooleanToggle(node, text)
+      }
       if (node.type === 'null')
         return <s.Null>{text}</s.Null>
       return <s.String>{text}</s.String>
