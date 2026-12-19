@@ -175,7 +175,10 @@ watch([focusPath, framework, visual], ([path], _, cleanup) => {
   function scroll() {
     const match = host?.querySelector('[data-match="true"]')
     if (match) {
-      match.scrollIntoView({ block: 'center', inline: 'nearest' })
+      const rect = match.getBoundingClientRect()
+      const toolbarBottom = host?.querySelector('.tools')?.getBoundingClientRect().bottom ?? 0
+      if (rect.top < toolbarBottom || rect.bottom > window.innerHeight || rect.left < 0 || rect.right > window.innerWidth)
+        match.scrollIntoView({ block: 'center', inline: 'nearest' })
       observer.disconnect()
     }
   }

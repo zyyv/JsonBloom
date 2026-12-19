@@ -110,7 +110,8 @@ h1 svg {
   font-family: inherit;
   font-size: inherit;
   border: 1px solid var(--jb-line);
-  border-radius: 12px;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
 }
 button:disabled {opacity:.5;cursor:not-allowed}
 [role=alert]{color:var(--jb-afterglow)}
@@ -143,6 +144,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
 }
 .preview {
   position: relative;
+  container-type: inline-size;
   flex: 1;
   min-width: 0;
 }
@@ -170,7 +172,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
   .toolbar .copy { font-size: 12px }
 }
 .toolbar h1 svg { flex: none }
-.preview .jb-line[data-match=true] { background: var(--jb-halo-bg); box-shadow: inset 3px 0 var(--jb-halo) }
+.preview .jb-line[data-match=true] { background: var(--jb-halo-bg) }
 .preview .jb .jb-node-menu {
   display: inline-block;
   margin-left: 6px;

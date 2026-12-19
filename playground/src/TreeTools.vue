@@ -13,35 +13,45 @@ const searching = shallowRef(false)
 const open = shallowRef(false)
 const trigger = useTemplateRef<HTMLButtonElement>('trigger')
 const field = useTemplateRef<HTMLInputElement>('field')
-const controls = useTemplateRef<HTMLElement>('controls')
+const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.platform)
+  ? '⌘ F'
+  : 'Ctrl F'
+const magnifier = 'M16.5 16.5 21 21M18.5 10.75a7.75 7.75 0 1 1-15.5 0 7.75 7.75 0 1 1 15.5 0'
 
 async function openSearch() {
   open.value = true
   await nextTick()
   field.value?.focus({ preventScroll: true })
   field.value?.select()
-  trigger.value?.scrollIntoView({ block: 'nearest' })
+  field.value?.scrollIntoView({ block: 'nearest' })
 }
 function shortcut(event: KeyboardEvent) {
   if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey)
     return
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f') {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f' && !document.querySelector('dialog:modal')) {
     event.preventDefault()
     openSearch()
   }
 }
-function dismiss() {
+async function dismiss() {
   query.value = ''
-  trigger.value?.focus({ preventScroll: true })
   open.value = false
+  await nextTick()
+  trigger.value?.focus({ preventScroll: true })
 }
-function leave() {
-  if (!controls.value?.matches(':focus-within'))
-    open.value = false
-}
-function blur(event: FocusEvent) {
-  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
-    open.value = false
+function navigate(event: KeyboardEvent) {
+  if (event.isComposing)
+    return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    dismiss()
+  }
+  else if (event.key === 'Enter' && event.target === field.value) {
+    event.preventDefault()
+    step(event.shiftKey
+      ? -1
+      : 1)
+  }
 }
 onMounted(() => window.addEventListener('keydown', shortcut))
 onUnmounted(() => window.removeEventListener('keydown', shortcut))
@@ -79,6 +89,7 @@ watch([
 watch(() => results.value[current.value], match => emit('focus', match))
 
 function setDepth(value?: number) {
+  open.value = false
   query.value = ''
   emit('depth', value)
 }
@@ -94,31 +105,44 @@ function step(delta: number) {
 </script>
 
 <template>
-  <div class="tools" :class="{ open }" @mouseenter="open = true" @mouseleave="leave" @focusout="blur" @keydown.esc.prevent="dismiss">
-    <button ref="trigger" class="trigger" aria-label="JSON tools" :aria-expanded="open" aria-keyshortcuts="Meta+f Control+f" @click="openSearch">
-      <SvgIcon path="M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM14 6.5h7M17.5 3v7" :size="16" />
-    </button>
-    <div ref="controls" class="controls" :inert="!open">
-      <div class="find">
-        <SvgIcon path="M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0" :size="16" />
-        <input ref="field" v-model="query" type="search" placeholder="Search" aria-label="Find keys or values" @keydown.enter.prevent="step($event.shiftKey ? -1 : 1)">
-        <template v-if="query">
-          <span aria-live="polite">{{ results.length ? current + 1 : 0 }}/{{ results.length }}{{ searching ? '…' : '' }}</span>
-          <button aria-label="Previous match" :disabled="!results.length" @click="step(-1)">
-            <SvgIcon :path="icons.up" :size="16" />
-          </button>
-          <button aria-label="Next match" :disabled="!results.length" @click="step(1)">
-            <SvgIcon :path="icons.down" :size="16" />
-          </button>
+  <div class="tools" role="group" aria-label="JSON tools">
+    <div v-if="open" class="find" @keydown="navigate">
+      <SvgIcon :path="magnifier" :size="17" />
+      <input
+        ref="field" v-model="query" type="search" placeholder="Find keys or values"
+        aria-label="Find keys or values" spellcheck="false" autocomplete="off" autocapitalize="off"
+      >
+      <span class="count" role="status" aria-atomic="true">
+        <template v-if="results.length">
+          {{ current + 1 }}/{{ results.length }}{{ searching ? '…' : '' }}
         </template>
-      </div>
-      <div class="actions">
-        <button title="Collapse all" aria-label="Collapse all" @click="setDepth(-1)">
-          <SvgIcon :path="icons.collapse" :size="16" />
-        </button>
-        <button title="Expand all" aria-label="Expand all" @click="setDepth(Infinity)">
-          <SvgIcon :path="icons.expand" :size="16" />
-        </button>
+        <template v-else-if="query && !searching">
+          No matches
+        </template>
+      </span>
+      <button aria-label="Previous match" title="Previous match (Shift + Enter)" :disabled="!results.length" @mousedown.prevent @click="step(-1)">
+        <SvgIcon :path="icons.up" :size="17" />
+      </button>
+      <button aria-label="Next match" title="Next match (Enter)" :disabled="!results.length" @mousedown.prevent @click="step(1)">
+        <SvgIcon :path="icons.down" :size="17" />
+      </button>
+      <button aria-label="Close search" title="Close search (Esc)" @click="dismiss">
+        <SvgIcon :path="icons.failed" :size="16" />
+      </button>
+    </div>
+    <button v-else ref="trigger" class="trigger" aria-label="Find in JSON" aria-keyshortcuts="Meta+f Control+f" @click="openSearch">
+      <SvgIcon :path="magnifier" :size="17" />
+      <span>Find<span class="scope"> in JSON</span></span>
+      <kbd>{{ shortcutLabel }}</kbd>
+    </button>
+    <div class="actions">
+      <button title="Collapse all" aria-label="Collapse all" @click="setDepth(-1)">
+        <SvgIcon :path="icons.collapse" :size="18" />
+      </button>
+      <button title="Expand all" aria-label="Expand all" @click="setDepth(Infinity)">
+        <SvgIcon :path="icons.expand" :size="18" />
+      </button>
+      <div class="depth">
         <select v-model="depth" aria-label="Expand depth" title="Expand depth (0 opens the root)">
           <option :value="undefined">
             Depth auto
@@ -133,58 +157,111 @@ function step(delta: number) {
             Depth {{ level - 1 }}
           </option>
         </select>
+        <SvgIcon :path="icons.down" :size="14" />
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.tools, .controls, .find, .actions { display: flex; align-items: center }
+.tools, .find, .actions, .depth {
+  display: flex;
+  align-items: center;
+}
 .tools {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  position: sticky;
+  top: 0;
   z-index: 2;
-  flex-direction: row-reverse;
-  width: 30px;
-  max-width: calc(100% - 16px);
-  overflow: clip;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 9px 10px;
   color: var(--jb-secondary);
-  font: 12px system-ui;
-  border-radius: 9px;
-  transition: width 200ms ease, background 160ms, box-shadow 160ms;
-}
-.tools.open {
-  width: 370px;
   background: var(--jb-panel);
-  box-shadow: 0 0 0 1px var(--jb-line), 0 3px 12px #13142b14;
+  border: 1px solid var(--jb-line);
+  border-radius: 12px 12px 0 0;
+  font: 13px system-ui, sans-serif;
 }
-.controls {
+.tools button, select {
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  font: 500 13px system-ui, sans-serif;
+  color: inherit;
+}
+.tools button {
+  flex: none;
+  width: 32px;
+  justify-content: center;
+}
+.tools .trigger {
+  width: auto;
+  height: 36px;
+  padding: 0 8px;
+  gap: 8px;
+}
+kbd {
+  color: var(--jb-secondary);
+  font: 12px system-ui, sans-serif;
+}
+.find {
+  flex: 1 1 310px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 1px 0 9px;
+  border: 1px solid var(--jb-line);
+  border-radius: 8px;
+  background: var(--jb-page);
+}
+.find > svg { flex: none }
+input {
   flex: 1;
   min-width: 0;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 140ms;
+  padding: 0 8px;
+  height: 100%;
+  color: var(--jb-ink);
+  font: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+  appearance: none;
 }
-.open .controls { visibility: visible; opacity: 1 }
-.find { flex: 1; min-width: 0; padding-inline: 8px 3px }
-.find:focus-within > svg { color: var(--jb-halo) }
-.find span { font-size: 11px; font-variant-numeric: tabular-nums; margin-right: 3px }
-input, select { font: inherit; color: var(--jb-ink); background: transparent; border: 0; height: 26px }
-input { flex: 1; min-width: 0; padding: 0 4px; box-shadow: none; appearance: none }
-select { cursor: pointer; border-radius: 5px }
-.actions { border-inline-start: 1px solid var(--jb-line); padding-inline-start: 2px }
-.tools button { height: 26px; width: 26px; flex: none; justify-content: center; padding: 0 }
-.tools .trigger { width: 30px; height: 30px }
-button:hover, select:hover { background: var(--jb-halo-bg); color: var(--jb-halo) }
-@media (max-width: 400px) {
-  .controls { flex-direction: column; align-items: stretch }
-  .actions { justify-content: flex-end; border: 0 }
-  .tools.open { width: 265px }
-  .tools { align-items: flex-start }
-  .tools:not(.open) .controls { height: 30px }
+input::placeholder { color: var(--jb-secondary) }
+input::-webkit-search-cancel-button { display: none }
+.count {
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .tools, .controls { transition: none }
+.actions { margin-left: auto }
+.depth {
+  position: relative;
+  margin-left: 8px;
+}
+.depth::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  height: 16px;
+  border-left: 1px solid var(--jb-line);
+}
+select {
+  appearance: none;
+  padding: 0 26px 0 9px;
+  background: var(--jb-panel);
+  border: 0;
+  cursor: pointer;
+}
+.depth svg { position: absolute; right: 7px; pointer-events: none }
+@container (max-width: 370px) {
+  .trigger kbd { display: none }
+  .tools .trigger { padding: 0 4px }
+}
+@container (max-width: 325px) {
+  .scope { display: none }
+}
+@media (pointer: coarse) {
+  input { font-size: 16px }
 }
 </style>
