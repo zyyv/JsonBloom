@@ -9,7 +9,7 @@ const line = chartPath(views.map((value, i) => ({
   x: 8 + i * 308 / (views.length - 1),
   y: 88 - value * 2,
 })))
-const enhanced = shallowRef(false)
+const enhanced = shallowRef(true)
 const playing = shallowRef(false)
 let timer: ReturnType<typeof setTimeout>
 
@@ -19,13 +19,17 @@ function show(value: boolean) {
   if (playing.value)
     timer = setTimeout(show, value ? 5800 : 1700, !value)
 }
+function select(value: boolean) {
+  playing.value = false
+  show(value)
+}
 function togglePlayback() {
   playing.value = !playing.value
   show(playing.value ? false : enhanced.value)
 }
 onMounted(() => {
   playing.value = !matchMedia('(prefers-reduced-motion: reduce)').matches
-  show(!playing.value)
+  show(true)
 })
 onUnmounted(() => clearTimeout(timer))
 </script>
@@ -34,11 +38,11 @@ onUnmounted(() => clearTimeout(timer))
   <div class="stage">
     <div class="window" :class="{ enhanced, playing }">
       <div class="controls">
-        <button :aria-pressed="!enhanced" @click="show(false)">
+        <button :aria-pressed="!enhanced" @click="select(false)">
           JSON
         </button>
         <span aria-hidden="true">→</span>
-        <button :aria-pressed="enhanced" @click="show(true)">
+        <button :aria-pressed="enhanced" @click="select(true)">
           <span class="bloom-mark" aria-hidden="true" />JsonBloom
         </button>
         <button class="playback" :aria-label="playing ? 'Pause animation' : 'Play animation'" :title="playing ? 'Pause' : 'Play'" @click="togglePlayback">
@@ -66,7 +70,7 @@ onUnmounted(() => clearTimeout(timer))
           "status": <span class="status"><i />"Active"</span>,
         </div>
         <div class="field" style="--step: 6">
-          "public": <span class="bool">true</span>,
+          "public": <span class="bool"><i />true</span>,
         </div>
         <div class="field" style="--step: 7">
           "createdAt": <span class="numbers">1735689600</span><span class="date">Jan 1, 2025 UTC</span>,
@@ -180,6 +184,16 @@ onUnmounted(() => clearTimeout(timer))
 .date { display:inline-block; vertical-align:middle; overflow:hidden; width:0; color:var(--jb-secondary); font-size:12px }
 .enhanced .date { width:15ch; margin-left:1em }
 .enhanced .bool { color:var(--jb-constant) }
+.bool i {
+  display:inline-block;
+  vertical-align:middle;
+  width:0;
+  height:1em;
+  border-radius:1em;
+  background:radial-gradient(circle at 70% 50%,var(--jb-page) .33em,transparent .36em), currentColor;
+  transition:width .3s var(--delay),margin .3s var(--delay);
+}
+.enhanced .bool i { width:1.65em; margin-right:.4em }
 .swatch { height:1em; background:#a19ec2; border-radius:.2em }
 .enhanced .swatch { width:1em; margin-right:.45em; transform:scale(1) }
 .enhanced .tag,.enhanced .status { padding:.14em .35em; border-radius:.35em; background:var(--jb-halo-bg); color:var(--jb-halo) }
@@ -205,6 +219,8 @@ onUnmounted(() => clearTimeout(timer))
 }
 @container (max-width:350px) {
   .window { width:95% }
+  .lines { font-size:min(13px,3.8cqw) }
+  .lines > div::before { font-size:inherit; line-height:inherit }
   .lines .field { padding-left:12% }
   .enhanced .tag { padding-inline:.15em }
 }

@@ -70,9 +70,35 @@ async function test() {
     assert.equal(await page.locator('#demo .jb-annotation-image[src*="moon-slow-wind.svg"]').count(), 4)
     assert.equal(await page.locator('.hero .chart circle, .hero .chart polyline').count(), 0)
     assert.equal(await page.locator('.hero .chart path[d*="C"]').count(), 2)
-    await page.getByRole('button', { name: 'Raw', exact: true }).click()
+    const demo = page.locator('#demo')
+    await demo.getByRole('button', { name: 'Toggle active' }).click()
+    await demo.getByRole('button', { name: 'Copy JSON', exact: true }).click()
+    assert.equal(await page.evaluate(() => JSON.parse(window.lastCopy).active), false)
+    await demo.getByRole('button', { name: 'Raw', exact: true }).click()
+    assert.equal(JSON.parse(await demo.locator('pre').textContent()).active, false)
     assert.equal(JSON.parse(await page.locator('#demo pre').textContent()).name, 'JsonBloom')
     const plugins = page.locator('#plugins')
+    const choices = plugins.locator('.choices button')
+    assert.equal(await choices.count(), 12)
+    for (const [label, preview] of [
+      ['JSON string', 'JSON'],
+      ['Base64', 'Base64'],
+      ['Markdown', 'Markdown'],
+      ['Table', 'table'],
+    ]) {
+      await choices.filter({ hasText: label }).click()
+      await plugins.locator('.jb').getByRole('button', { name: preview, exact: true }).click()
+      if (label === 'Table')
+        await plugins.locator('th[title="team?: string"]').waitFor()
+      else
+        await plugins.getByRole('button', { name: `Copy ${preview} preview` }).waitFor()
+    }
+    await plugins.getByRole('link', { name: 'Open in playground' }).click()
+    await page.waitForURL('**/play?example=table')
+    await page.getByRole('heading', { name: 'table.json' }).waitFor()
+    await page.getByRole('button', { name: 'table', exact: true }).click()
+    await page.locator('th[title="team?: string"]').waitFor()
+    await page.goBack()
     await plugins.getByRole('button', { name: 'Status', exact: true }).click()
     await plugins.locator('.jb-badge').first().waitFor()
     await plugins.getByRole('button', { name: 'Chart', exact: true }).click()

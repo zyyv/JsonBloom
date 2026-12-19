@@ -1,13 +1,4 @@
 {
-  "iconify": {
-    "prefixedColon": "i-hugeicons:moon-slow-wind",
-    "colon": "hugeicons:moon-slow-wind",
-    "prefixedDash": "i-hugeicons-moon-slow-wind",
-    "dash": "hugeicons-moon-slow-wind",
-    "multiPart": "i-material-symbols-home-outline",
-    "color": "logos:vue",
-    "unknown": "unknown:moon-slow-wind"
-  },
   "workspace": {
     "name": "Horizon Studio",
     "icon": "hugeicons:paint-board",
@@ -19,6 +10,7 @@
       "Vue 3",
       "TypeScript"
     ],
+    "status": "Active",
     "published": true
   },
   "previews": {
@@ -2080,6 +2072,15 @@
     "#FFB9BD",
     "#FF956C"
   ],
+  "iconify": {
+    "prefixedColon": "i-hugeicons:moon-slow-wind",
+    "colon": "hugeicons:moon-slow-wind",
+    "prefixedDash": "i-hugeicons-moon-slow-wind",
+    "dash": "hugeicons-moon-slow-wind",
+    "multiPart": "i-material-symbols-home-outline",
+    "color": "logos:vue",
+    "unknown": "unknown:moon-slow-wind"
+  },
   "contact": {
     "email": "studio@example.org",
     "homepage": "https://zyyv.dev",

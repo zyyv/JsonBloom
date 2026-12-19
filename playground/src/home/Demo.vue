@@ -1,22 +1,19 @@
 <script setup lang="ts">
-import { iconPlugin, icons } from '@jsonbloom/plugin-icon'
+import { icons } from '@jsonbloom/plugin-icon'
 import { JsonBloom } from '@jsonbloom/vue'
 import { shallowRef } from 'vue'
-import { iconify } from '../sample.json'
+import { plugins } from '../plugins'
+import { code, iconify, previews } from '../sample.json'
 import CopyButton from './CopyButton.vue'
 import { repo } from './repo'
 
 defineProps<{ theme: 'light' | 'dark' }>()
-const plugins = [
-  iconPlugin(),
-]
 const data = {
   name: 'JsonBloom',
-  color: '#696685',
-  iconify,
-  tags: ['Vue', 'React', 'TypeScript'],
-  website: repo,
+  status: 'Active',
   active: true,
+  color: '#696685',
+  tags: ['Vue', 'React', 'TypeScript'],
   visitors: [24, 32, 27, 45, 54, 42, 69, 84],
   palette: [
     '#535248',
@@ -25,11 +22,21 @@ const data = {
     '#e1e1e9',
   ],
   releases: [
-    { version: '0.0.1', framework: 'Vue', license: 'MIT' },
-    { version: '0.0.1', framework: 'React', license: 'MIT' },
+    { framework: 'Vue', downloads: 328, status: 'Active' },
+    {
+      framework: 'React',
+      downloads: 214,
+      status: 'Pending',
+      beta: true,
+    },
   ],
+  ...previews,
+  code,
+  website: repo,
+  createdAt: 1735689600000,
+  iconify,
 }
-const raw = JSON.stringify(data, null, 2)
+const raw = shallowRef(JSON.stringify(data, null, 2))
 const enhanced = shallowRef(true)
 </script>
 
@@ -49,8 +56,8 @@ const enhanced = shallowRef(true)
       <CopyButton :text="raw" label="Copy JSON" />
     </div>
     <div class="sample">
-      <JsonBloom v-if="enhanced" :icon="icons" :plugins="plugins" :data="data" :theme="theme" :expand-depth="2" show-line-numbers />
-      <pre v-else>{{ raw }}</pre>
+      <JsonBloom v-if="enhanced" :icon="icons" :plugins="plugins" :data="data" :theme="theme" show-line-numbers @change="raw = JSON.stringify($event.data, null, 2)" />
+      <pre v-else tabindex="0" aria-label="Raw JSON">{{ raw }}</pre>
     </div>
   </section>
 </template>

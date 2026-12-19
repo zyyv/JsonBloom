@@ -16,7 +16,7 @@ main,nav {
 main {
   padding-bottom: 60px;
 }
-nav,.toolbar,h1,.switch,button,.logo {
+nav,.toolbar,h1,.switch,button:where(:not(.jb *)),.logo {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -27,6 +27,7 @@ nav {
 }
 nav b {
   color: var(--jb-ink);
+  letter-spacing: -.3px;
 }
 .logo { text-decoration: none }
 nav svg, .toolbar svg, .workspace svg[stroke="currentColor"] { stroke-width: 1.65 }
@@ -34,7 +35,7 @@ nav svg, .toolbar svg, .workspace svg[stroke="currentColor"] { stroke-width: 1.6
   margin: 0 6px;
   color: var(--jb-guide);
 }
-button {
+button:where(:not(.jb *)) {
   color: inherit;
   font: 500 14px system-ui;
   border: 0;
@@ -60,7 +61,7 @@ button {
   background: var(--jb-halo-bg);
 }
 .toolbar {
-  margin: 32px 0 22px;
+  margin: 24px 0 18px;
   gap: 13px;
   color: var(--jb-secondary);
 }
@@ -162,7 +163,23 @@ button:disabled {opacity:.5;cursor:not-allowed}
     gap: 12px;
   }
 }
-.toolbar h1 { min-width: 0; overflow-wrap: anywhere }
+.toolbar h1 { min-width: 0 }
+.toolbar h1 span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.toolbar .size { font: 12px var(--mono); white-space: nowrap }
+.toolbar .copy,.toolbar .switch { flex: none }
+.toolbar .copy { font-size: 13px }
+.switch button:not(:disabled):hover { color: var(--jb-halo) }
+main textarea:focus { outline: none; border-color: var(--jb-halo); box-shadow: 0 0 0 3px var(--jb-halo-bg) }
+@media(max-width: 680px) {
+  .toolbar { flex-wrap:wrap; gap:10px }
+  .toolbar h1 { flex: 1 1 65% }
+  .toolbar .size { display:block }
+  .toolbar .copy { margin-right: 1px }
+}
+@media(max-width: 425px) {
+  .toolbar h1 { flex-basis: 60% }
+  .toolbar .copy { font-size: 12px }
+}
 .toolbar h1 svg { flex: none }
 .preview .jb-line[data-match=true] { background: var(--jb-halo-bg); box-shadow: inset 3px 0 var(--jb-halo) }
 .preview .jb .jb-node-menu {

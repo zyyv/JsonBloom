@@ -1,4 +1,17 @@
-:focus { outline: none }
+@layer ui-sdk;
+:root {
+  --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+}
+:where(a, button, select, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--jb-halo);
+  outline-offset: 2px;
+}
+:where(button, a) {
+  transition: background-color .16s, color .16s, box-shadow .16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a) { transition: none }
+}
 
 .bloom-mark {
   width: 35px;

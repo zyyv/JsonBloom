@@ -8,6 +8,7 @@ import { defaults } from './config'
 import ConfigPanel from './ConfigPanel.vue'
 import CopyActions from './CopyActions.vue'
 import { errorLocation } from './document'
+import { examples } from './examples'
 import sample from './sample.json'
 import { theme, themeLabel, toggleTheme } from './theme'
 import TreeTools from './TreeTools.vue'
@@ -18,7 +19,11 @@ const treeVersion = shallowRef(0)
 const config = shallowRef(defaults)
 const copyActions = useTemplateRef<InstanceType<typeof CopyActions>>('copyActions')
 const focusPath = shallowRef<number[]>()
-const fileName = shallowRef('sample.json')
+const exampleId = new URLSearchParams(location.search).get('example')
+const example = examples.find(item => item.id === exampleId)
+const fileName = shallowRef(example
+  ? `${example.id}.json`
+  : 'sample.json')
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const preview = useTemplateRef<HTMLElement>('preview')
 function selectNode(node: JsonNode, trigger: HTMLButtonElement) {
@@ -45,7 +50,7 @@ const previewStyle = computed(() => ({
   fontSize: `${config.value.fontSize}px`,
 }))
 const origins = [location.origin]
-const sampleData = {
+const sampleData = example?.data ?? {
   ...sample,
   contact: { ...sample.contact, avatar: new URL(sample.contact.avatar, location.origin).href },
   workspace: { ...sample.workspace, website: new URL(sample.workspace.website, location.origin).href, cover: new URL(sample.workspace.cover, location.origin).href },
@@ -186,12 +191,14 @@ async function copy() {
   </header>
   <main @dragover.prevent @drop.prevent="load($event.dataTransfer?.files[0])">
     <div class="toolbar">
-      <h1><SvgIcon :path="icons.file" :size="23" />{{ fileName }}</h1>
+      <h1 :title="fileName">
+        <SvgIcon :path="icons.file" :size="19" /><span>{{ fileName }}</span>
+      </h1>
+      <span class="size">{{ size }} KB</span>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="load(fileInput?.files?.[0])">
       <button class="copy" title="Open or drop a JSON file" @click="fileInput?.click()">
         <SvgIcon :path="icons.folder" :size="17" />Open JSON
       </button>
-      <span>{{ size }} KB</span>
       <div class="switch">
         <button :aria-pressed="visual" :disabled="!!error && !pending" @click="enhance">
           <SvgIcon :path="icons.sparkle" :size="17" />Enhanced

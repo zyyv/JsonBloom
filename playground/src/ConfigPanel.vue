@@ -1,25 +1,15 @@
 <script setup lang="ts">
 import type { Config } from './config'
-import { builtins } from '@jsonbloom/core'
 import { icons } from '@jsonbloom/plugin-icon'
 import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef } from 'vue'
 import { defaults, fonts } from './config'
+import { pluginGroups } from './examples'
 import { plugins } from './plugins'
 
 const config = defineModel<Config>({ required: true })
 const open = shallowRef(!matchMedia('(max-width: 860px)').matches)
-const pluginGroups = [
-  {
-    title: 'Built-in plugins',
-    names: builtins.map(plugin => plugin.id),
-  },
-  {
-    title: 'User plugins',
-    names: plugins.map(plugin => plugin.id),
-  },
-]
-const names = pluginGroups.flatMap(group => group.names)
+const names = pluginGroups.flatMap(group => group.items.map(item => item.id))
 function field<K extends keyof Config>(key: K) {
   return computed({
     get: () => config.value[key],
@@ -86,11 +76,11 @@ const enabled = computed({
         </label>
       </div>
       <div v-for="group in pluginGroups" :key="group.title" class="group" role="group" :aria-label="group.title">
-        <h2>{{ group.title }}</h2>
+        <h2>{{ group.title }} <span>{{ group.items.filter(item => enabled.includes(item.id)).length }} / {{ group.items.length }}</span></h2>
         <div class="plugins">
-          <label v-for="name in group.names" :key="name">
-            <input v-model="enabled" type="checkbox" :value="name">
-            {{ name }}
+          <label v-for="item in group.items" :key="item.id" :title="item.description">
+            <input v-model="enabled" type="checkbox" :value="item.id" :aria-label="item.id">
+            {{ item.name }}
           </label>
         </div>
       </div>
@@ -104,7 +94,7 @@ const enabled = computed({
   top: 16px;
   max-height: calc(100dvh - 32px);
   overflow: auto;
-  flex: 0 0 272px;
+  flex: 0 0 288px;
   background: var(--jb-panel);
   border: 1px solid var(--jb-line);
   border-radius: 12px;
@@ -134,10 +124,10 @@ const enabled = computed({
   background: var(--jb-halo-bg);
 }
 .group {
-  padding: 18px;
+  padding: 16px 18px;
   border-top: 1px solid var(--jb-line);
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
 label, input, select {
   cursor: pointer;
@@ -235,11 +225,19 @@ h2 {
 .plugins {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px 10px;
+  gap: 4px 8px;
 }
 .plugins label {
   justify-content: start;
-  font-family: ui-monospace, monospace;
+  padding-block: 5px;
+  font-size: 13px;
+}
+.plugins label:hover { color: var(--jb-halo) }
+.plugins label:has(:not(:checked)) { color: var(--jb-secondary) }
+h2 span {
+  float: right;
+  font: 12px/1.6 var(--mono);
+  color: var(--jb-secondary);
 }
 .plugins input {
   width: 15px;
