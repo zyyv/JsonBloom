@@ -1,0 +1,68 @@
+name: Publish
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+jobs:
+  verify:
+    uses: ./.github/workflows/check.yml
+  pack:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node scripts/release.mjs pack
+      - name: Check that every package is registered before publishing
+        run: |
+          set -euo pipefail
+          for file in release-packs/*.tgz; do
+            name=$(tar -xOzf "$file" package/package.json | jq -r .name)
+            npm view "$name" name --registry=https://registry.npmjs.org/
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-packages
+          path: release-packs/*.tgz
+          if-no-files-found: error
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-packages
+          path: packs
+      - name: Publish with npm OIDC
+        run: |
+          set -euo pipefail
+          channel=latest
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then channel=next; fi
+          for file in packs/*.tgz; do
+            name=$(tar -xOzf "$file" package/package.json | jq -r .name)
+            version=$(tar -xOzf "$file" package/package.json | jq -r .version)
+            if npm view "$name@$version" version 2>/dev/null | grep -Fxq "$version"; then
+              echo "Already published $name@$version"
+              continue
+            fi
+            npm publish "$file" --ignore-scripts --access public --provenance --tag "$channel"
+          done

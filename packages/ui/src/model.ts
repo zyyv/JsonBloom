@@ -46,6 +46,7 @@ export interface ViewerOptions extends Options {
   icon?: IconMap
   data: unknown
   iframeOrigins?: string[]
+  defaultPreview?: boolean
   expandDepth?: number
   showLineNumbers?: boolean
   focusPath?: readonly number[]

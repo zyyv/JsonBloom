@@ -4,26 +4,41 @@ import type { BooleanChange } from '@jsonbloom/ui'
 import { icons } from '@jsonbloom/plugin-icon'
 import { JsonBloom, SvgIcon } from '@jsonbloom/vue'
 import { computed, defineAsyncComponent, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
-import { defaults } from './config'
 import ConfigPanel from './ConfigPanel.vue'
 import CopyActions from './CopyActions.vue'
 import { errorLocation } from './document'
 import { examples } from './examples'
-import sample from './sample.json'
+import ExportDialog from './ExportDialog.vue'
+import RawEditor from './RawEditor.vue'
+import { initialSession, presets, samples, settings, storageKey } from './session'
 import { theme, themeLabel, toggleTheme } from './theme'
 import TreeTools from './TreeTools.vue'
 
 const ReactViewer = defineAsyncComponent(() => import('./ReactViewer.vue'))
 const visual = shallowRef(true)
 const treeVersion = shallowRef(0)
-const config = shallowRef(defaults)
+const session = initialSession()
+const config = shallowRef(session.config)
+const warning = shallowRef(session.warning)
+const preset = shallowRef(session.preset.id)
+const dialog = useTemplateRef<InstanceType<typeof ExportDialog>>('dialog')
+const dirty = shallowRef(session.source !== undefined)
+if ((session.theme === 'dark' || session.theme === 'light') && session.theme !== theme.value) {
+  theme.value = session.theme
+  document.documentElement.style.colorScheme = session.theme
+  document.documentElement.dataset.theme = session.theme
+}
+watch(config, (value) => {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(settings(value)))
+  }
+  catch {}
+})
 const copyActions = useTemplateRef<InstanceType<typeof CopyActions>>('copyActions')
 const focusPath = shallowRef<number[]>()
-const exampleId = new URLSearchParams(location.search).get('example')
-const example = examples.find(item => item.id === exampleId)
-const fileName = shallowRef(example
-  ? `${example.id}.json`
-  : 'sample.json')
+const fileName = shallowRef(dirty.value
+  ? 'shared.json'
+  : `${preset.value}.json`)
 const fileInput = useTemplateRef<HTMLInputElement>('fileInput')
 const preview = useTemplateRef<HTMLElement>('preview')
 function selectNode(node: JsonNode, trigger: HTMLButtonElement) {
@@ -50,19 +65,14 @@ const previewStyle = computed(() => ({
   fontSize: `${config.value.fontSize}px`,
 }))
 const origins = [location.origin]
-const sampleData = example?.data ?? {
-  ...sample,
-  contact: { ...sample.contact, avatar: new URL(sample.contact.avatar, location.origin).href },
-  workspace: { ...sample.workspace, website: new URL(sample.workspace.website, location.origin).href, cover: new URL(sample.workspace.cover, location.origin).href },
-}
-const data = shallowRef<unknown>(sampleData)
-const source = shallowRef(JSON.stringify(sampleData, null, 2))
+const source = shallowRef(session.source ?? JSON.stringify(session.preset.data, null, 2))
+const data = shallowRef<unknown>(JSON.parse(source.value))
 const error = shallowRef('')
 const pending = shallowRef(false)
-let draft: unknown = sampleData
+let draft = data.value
 let timer: ReturnType<typeof setTimeout>
 onUnmounted(() => clearTimeout(timer))
-const framework = shallowRef<'Vue' | 'React'>('Vue')
+const framework = shallowRef<'Vue' | 'React'>(session.react ? 'React' : 'Vue')
 function validate() {
   clearTimeout(timer)
   pending.value = false
@@ -75,28 +85,51 @@ function validate() {
   }
 }
 function changed(change: BooleanChange) {
+  dirty.value = true
   draft = change.data
   data.value = draft
   source.value = JSON.stringify(draft, null, 2)
 }
-function update(event: Event) {
-  source.value = (event.target as HTMLTextAreaElement).value
+function update(text: string) {
+  dirty.value = true
+  source.value = text
   pending.value = true
   clearTimeout(timer)
   timer = setTimeout(validate, 180)
 }
-function indent(event: KeyboardEvent) {
-  const editor = event.currentTarget as HTMLTextAreaElement
-  const { selectionStart: start, selectionEnd: end, value } = editor
-  if (start === end) {
-    editor.setRangeText('  ', start, end, 'end')
-  }
-  else {
-    const lineStart = value.slice(0, start).lastIndexOf('\n') + 1
-    const block = value.slice(lineStart, end).replace(/^(?=[\s\S])/gm, '  ')
-    editor.setRangeText(block, lineStart, end, 'select')
-  }
-  update(event)
+function format() {
+  validate()
+  if (!error.value)
+    source.value = JSON.stringify(draft, null, 2)
+}
+let reading = 0
+const replaceDialog = useTemplateRef<HTMLDialogElement>('replaceDialog')
+const requested = shallowRef('')
+function switchExample(event: Event) {
+  const select = event.target as HTMLSelectElement
+  requested.value = select.value
+  select.value = dirty.value ? '' : preset.value
+  if (dirty.value)
+    replaceDialog.value?.showModal()
+  else
+    replaceExample()
+}
+function replaceExample() {
+  replaceDialog.value?.close()
+  const next = samples.find(item => item.id === requested.value)
+  if (!next)
+    return
+  reading++
+  preset.value = next.id
+  fileName.value = `${next.id}.json`
+  source.value = JSON.stringify(next.data, null, 2)
+  dirty.value = false
+  warning.value = ''
+  focusPath.value = undefined
+  validate()
+  enhance()
+  treeVersion.value++
+  history.replaceState(null, '', `/play?example=${next.id}`)
 }
 function enhance() {
   if (pending.value)
@@ -106,7 +139,6 @@ function enhance() {
   data.value = draft
   visual.value = true
 }
-let reading = 0
 async function load(file?: File) {
   if (!file)
     return
@@ -115,8 +147,9 @@ async function load(file?: File) {
     const text = await file.text()
     if (request !== reading)
       return
+    dirty.value = true
     fileName.value = file.name
-    source.value = text
+    source.value = text.replace(/\r\n?/g, '\n')
     focusPath.value = undefined
     validate()
     visual.value = false
@@ -176,8 +209,10 @@ async function copy() {
     <nav>
       <a class="logo" href="/" aria-label="JsonBloom home"><span class="bloom-mark" aria-hidden="true" /><b>JsonBloom</b></a>
       <span class="divider">/</span> <span class="page-name">Playground</span>
-      <div class="switch" aria-label="Framework">
-        <button v-for="name in (['Vue', 'React'] as const)" :key="name" :aria-pressed="framework === name" @click="framework = name">
+      <a class="docs-link" href="/docs">Docs</a>
+      <div class="switch" role="group" aria-label="Preview renderer and code framework">
+        <span class="renderer-label">Renderer</span>
+        <button v-for="name in (['Vue', 'React'] as const)" :key="name" :title="`Use the ${name} viewer and generate ${name} code`" :aria-pressed="framework === name" @click="framework = name">
           {{ name }}
         </button>
       </div>
@@ -199,6 +234,22 @@ async function copy() {
       <button class="copy" title="Open or drop a JSON file" @click="fileInput?.click()">
         <SvgIcon :path="icons.folder" :size="17" />Open JSON
       </button>
+      <select class="samples" aria-label="Examples" :value="dirty ? '' : preset" @change="switchExample">
+        <option disabled value="">
+          Custom JSON
+        </option>
+        <optgroup v-for="group in [{ name: 'Examples', items: presets }, { name: 'Plugins', items: examples }]" :key="group.name" :label="group.name">
+          <option v-for="item in group.items" :key="item.id" :value="item.id">
+            {{ item.name }}
+          </option>
+        </optgroup>
+      </select>
+      <button class="copy" @click="dialog?.open(false)">
+        <SvgIcon :path="icons.origin" :size="16" />Get code
+      </button>
+      <button class="copy" @click="dialog?.open(true)">
+        <SvgIcon :path="icons.link" :size="16" />Share
+      </button>
       <div class="switch">
         <button :aria-pressed="visual" :disabled="!!error && !pending" @click="enhance">
           <SvgIcon :path="icons.sparkle" :size="17" />Enhanced
@@ -208,6 +259,24 @@ async function copy() {
         </button>
       </div>
     </div>
+    <dialog ref="replaceDialog" class="replace" aria-labelledby="replace-title">
+      <h2 id="replace-title">
+        Replace current JSON?
+      </h2>
+      <p>Opening an example discards your current document.</p>
+      <div>
+        <button autofocus @click="replaceDialog?.close()">
+          Cancel
+        </button>
+        <button class="copy" @click="replaceExample">
+          Replace
+        </button>
+      </div>
+    </dialog>
+    <ExportDialog ref="dialog" :framework="framework" :source="source" :config="config" :preset="preset" :invalid="!!error || pending" />
+    <p v-if="warning" role="alert">
+      {{ warning }}
+    </p>
     <div class="workspace">
       <ConfigPanel v-if="visual" v-model="config" />
       <div ref="preview" class="preview" :style="previewStyle">
@@ -215,12 +284,7 @@ async function copy() {
         <TreeTools v-if="visual" :data="data" :expand-depth="config.expandDepth" @focus="focusPath = $event" @depth="setDepth" />
         <JsonBloom v-if="framework === 'Vue'" v-show="visual" :key="treeVersion" :theme="theme" v-bind="viewerConfig" :data="data" :iframe-origins="origins" @change="changed" />
         <ReactViewer v-else v-show="visual" :key="treeVersion" :theme="theme" :config="viewerConfig" :data="data" @change="changed" />
-        <template v-if="!visual">
-          <p v-if="error" role="alert">
-            Invalid JSON. {{ error }}
-          </p>
-          <textarea :value="source" aria-label="Edit JSON" spellcheck="false" @input="update" @keydown.tab.exact.prevent="indent" />
-        </template>
+        <RawEditor v-if="!visual" :source="source" :error="error" :pending="pending" @update="update" @format="format" />
       </div>
     </div>
   </main>

@@ -189,3 +189,8 @@ body {
   .bar strong { font-size:11px }
   .bar svg:not(.copy svg),.bar strong span,.site .play svg { display:none }
 }
+
+.complete { display:flex; align-items:center; gap:7px; font-size:14px; margin:4px 0 20px; accent-color:var(--jb-halo) }
+.source-body { max-height:450px; overflow:auto }
+.source-body pre { overflow-y:visible }
+@media(max-width:370px) { .site nav .docs { font-size:12px } .site nav .play { padding-inline:9px } }

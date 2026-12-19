@@ -1,6 +1,7 @@
 {
   "name": "jsonbloom-workspace",
   "type": "module",
+  "version": "0.0.1",
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "scripts": {
@@ -13,10 +14,17 @@
     "build:play": "vite build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "release": "bumpp package.json \"packages/*/package.json\" --git-check",
+    "release:trust": "node scripts/release.mjs trust",
+    "release:check": "node scripts/release.mjs check",
+    "test:frameworks": "node tests/frameworks.mjs",
+    "test:visual": "node tests/visual.mjs",
+    "size": "node scripts/size.mjs"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
+    "@fontsource/roboto-mono": "catalog:",
     "@jsonbloom/core": "workspace:*",
     "@jsonbloom/plugin-base64": "workspace:*",
     "@jsonbloom/plugin-code": "workspace:*",
@@ -31,8 +39,11 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-vue": "catalog:build",
+    "bumpp": "catalog:",
     "eslint": "catalog:lint",
+    "pixelmatch": "catalog:",
     "playwright-core": "catalog:",
+    "pngjs": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsx": "catalog:build",

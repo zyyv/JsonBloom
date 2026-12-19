@@ -355,3 +355,23 @@ Override individual colors on the viewer or an ancestor. These are the Daybreak 
   --jb-number: #8d6135;
 }
 ```
+
+## Playground and API reference
+
+Open [Docs](https://json.zyyv.dev/docs) to search viewer options and plugin factories. The playground shell uses Vue. **Renderer** switches the live viewer between the Vue and React packages. **Get code** generates a matching component and installation command. React uses the Vue-based custom element for the optional code plugin.
+
+The example selector includes an API response, repository metadata, an AI response, design tokens, 10,000 rows and each plugin. **Raw** shows line numbers, highlights JSON and provides **Format JSON** and **Go to error**. Very long lines over 20,000 characters use plain text.
+
+Viewer preferences persist locally. **Share** includes the selected preset and settings. Only **Include current JSON** adds the document to the URL fragment. Anyone with the link can read it. Keep private data out of links. Links longer than 16,000 characters cannot be copied from the dialog.
+
+Set `defaultPreview` to true to open the preview panels of direct children of the root. The default is false.
+
+## Release with bumpp and npm OIDC
+
+1. Merge `.github/workflows/publish.yml` into `main` in `zyyv/JsonBloom`. Use a GitHub-hosted runner. Configure each package on npm with the GitHub Actions trusted publisher `zyyv/JsonBloom`, workflow filename `publish.yml`, publish permission and no environment. See [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/).
+2. Alternatively, with npm CLI supporting `npm trust github`, sign in as a package maintainer and run `pnpm run release:trust` for the initial bindings. Review existing publishers first. Register unpublished packages first. For the six plugin packages, inspect the initial tarballs with `pnpm --filter './packages/plugin-*' publish --dry-run --access public --tag next`. Only when ready to publish, repeat without `--dry-run` from a clean main branch using a signed-in maintainer account. Bind publishers just before the first tagged release. npm requires a successful publish within two days of creating a binding.
+3. Run `pnpm build` and `pnpm run release:check` to verify versions, packed manifests and entry points without publishing.
+4. From a clean, up-to-date `main`, run `pnpm run release` and select a version. bumpp updates the root and all ten library manifests together, commits, tags and pushes. The playground stays private.
+5. The tag workflow verifies the commit belongs to main and checks that the tag matches the packages. Only the publish job can request an OIDC token. npm publishes the verified tarballs with provenance using latest for stable versions and next for prereleases. Rerunning skips existing versions. No npm token secret is needed.
+
+After building packages and the playground, run `pnpm run size` for gzip budgets and `pnpm run test:visual` for light and dark screenshots. Review changes in `visual-diffs/` before intentionally updating baselines with `pnpm run test:visual --update`. Run `pnpm run test:frameworks` to install Next 16 and Nuxt 4 in a temporary project and verify server-rendered HTML against the packed libraries.

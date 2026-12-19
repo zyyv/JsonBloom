@@ -3,6 +3,8 @@ import { HighlightedCode } from '@jsonbloom/plugin-code'
 import { icons } from '@jsonbloom/plugin-icon'
 import { SvgIcon } from '@jsonbloom/vue'
 import { computed, shallowRef } from 'vue'
+import { defaults } from '../config'
+import { generate } from '../generate'
 import { theme, themeLabel, toggleTheme } from '../theme'
 import CopyButton from './CopyButton.vue'
 import Demo from './Demo.vue'
@@ -12,9 +14,13 @@ import { repo } from './repo'
 import './home.css'
 
 const framework = shallowRef('Vue')
+const complete = shallowRef(false)
+const setup = computed(() => generate(framework.value, defaults, theme.value))
 const pkg = computed(() => `@jsonbloom/${framework.value.toLowerCase()}`)
 const command = computed(() => `npm i ${pkg.value}`)
 const snippet = computed(() => {
+  if (complete.value)
+    return setup.value.snippet
   const imports = `import { JsonBloom } from '${pkg.value}'
 import '${pkg.value}/style.css'
 
@@ -43,7 +49,7 @@ export function Inspector() {
     <header>
       <a class="brand" href="/"><span class="bloom-mark" aria-hidden="true" />JsonBloom</a>
       <nav aria-label="Main">
-        <a href="#demo">Demo</a>
+        <a class="docs" href="/docs">Docs</a>
         <a href="#plugins">Plugins</a>
         <a href="#start">Quick start</a>
         <button class="mode" :title="themeLabel" :aria-label="themeLabel" @click="toggleTheme">
@@ -80,13 +86,14 @@ export function Inspector() {
               {{ name }}
             </button>
           </div>
-          <CopyButton :text="command" label="Copy package command">
-            {{ command }}
+          <label class="complete"><input v-model="complete" type="checkbox"> Include playground plugins</label>
+          <CopyButton :text="complete ? setup.command : command" label="Copy package command">
+            {{ complete ? 'Copy install command' : command }}
           </CopyButton>
         </div>
         <div class="source">
           <div class="source-bar">
-            <span><SvgIcon :path="icons.file" :size="17" />{{ framework === 'Vue' ? 'App.vue' : 'Inspector.tsx' }}</span>
+            <span><SvgIcon :path="icons.file" :size="17" />{{ framework === 'Vue' ? (complete ? 'Inspector.vue' : 'App.vue') : 'Inspector.tsx' }}</span>
             <CopyButton :key="framework" :text="snippet" label="Copy example">
               Copy
             </CopyButton>

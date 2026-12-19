@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 import { chromium } from 'playwright-core'
 import { createServer, preview } from 'vite'
@@ -68,8 +70,8 @@ async function test() {
     await page.goto(server.resolvedUrls.local[0])
     await page.locator('#demo .jb').waitFor()
     assert.equal(await page.locator('#demo .jb-annotation-image[src*="moon-slow-wind.svg"]').count(), 4)
-    assert.equal(await page.locator('.hero .chart circle, .hero .chart polyline').count(), 0)
-    assert.equal(await page.locator('.hero .chart path[d*="C"]').count(), 2)
+    assert.equal(await page.locator('.hero .jb-chart circle, .hero .jb-chart polyline').count(), 0)
+    assert.equal(await page.locator('.hero .jb-chart path[d*="C"]').count(), 2)
     const demo = page.locator('#demo')
     await demo.getByRole('button', { name: 'Toggle active' }).click()
     await demo.getByRole('button', { name: 'Copy JSON', exact: true }).click()
@@ -87,7 +89,7 @@ async function test() {
       ['Table', 'table'],
     ]) {
       await choices.filter({ hasText: label }).click()
-      await plugins.locator('.jb').getByRole('button', { name: preview, exact: true }).click()
+      assert.equal(await plugins.locator('.jb').getByRole('button', { name: preview, exact: true }).getAttribute('aria-pressed'), 'true')
       if (label === 'Table')
         await plugins.locator('th[title="team?: string"]').waitFor()
       else
@@ -106,6 +108,65 @@ async function test() {
     await page.getByRole('link', { name: 'Play', exact: true }).click()
     await page.waitForURL('**/play')
     const button = name => page.getByRole('button', { name, exact: true })
+    await page.getByLabel('Examples', { exact: true }).selectOption('ai')
+    await page.getByRole('heading', { name: 'ai.json' }).waitFor()
+    await page.getByRole('checkbox', { name: 'code', exact: true }).uncheck()
+    await page.reload()
+    assert.equal(await page.getByRole('checkbox', { name: 'code', exact: true }).isChecked(), false)
+    await button('Get code').click()
+    await button('Copy component').click()
+    const snippet = await page.evaluate(() => window.lastCopy)
+    assert.match(snippet, /<script setup/)
+    assert.doesNotMatch(snippet, /plugin-code/)
+    await button('Close').click()
+    await button('Reset').click()
+    const generated = mkdtempSync('./.generated-')
+    try {
+      writeFileSync(`${generated}/tsconfig.json`, JSON.stringify({
+        extends: '../tsconfig.json',
+        include: ['*.vue', '*.tsx'],
+      }))
+      for (const [renderer, ext] of [
+        ['React', 'tsx'],
+        ['Vue', 'vue'],
+      ]) {
+        await button(renderer).click()
+        await page.locator(renderer === 'React'
+          ? '.react-host .jb'
+          : '.preview > .jb').waitFor()
+        await button('Get code').click()
+        await button('Copy component').click()
+        writeFileSync(`${generated}/Inspector.${ext}`, await page.evaluate(() => window.lastCopy))
+        await button('Close').click()
+      }
+      execFileSync('pnpm', [
+        'exec',
+        'vue-tsc',
+        '--noEmit',
+        '-p',
+        generated,
+      ], { stdio: 'inherit' })
+    }
+    finally {
+      rmSync(generated, { recursive: true })
+    }
+    await button('Raw').click()
+    await page.getByRole('textbox').fill('{"private":"hello world"}')
+    await button('Format JSON').click()
+    assert.match(await page.getByRole('textbox').inputValue(), /\n {2}"private"/)
+    await button('Share').click()
+    await button('Copy link').click()
+    assert.doesNotMatch(await page.evaluate(() => window.lastCopy), /private/)
+    await page.getByLabel('Include current JSON').check()
+    await button('Copy link').click()
+    const link = await page.evaluate(() => window.lastCopy)
+    await page.goto(link)
+    await page.reload()
+    await page.getByText('"hello world"', { exact: true }).waitFor()
+    await page.goto(new URL('/docs', page.url()).href)
+    await page.getByRole('searchbox').fill('tablePlugin')
+    await page.getByText(/import .*tablePlugin/).waitFor()
+    await page.goto(new URL('/play', page.url()).href)
     await button('Switch to light mode').click()
     await page.reload()
     await button('Switch to dark mode').waitFor()
@@ -483,6 +544,8 @@ async function test() {
     await button('Raw').click()
     await page.getByRole('textbox').fill('{\n"x": }')
     await page.getByRole('alert').filter({ hasText: 'Line 2, column 6' }).waitFor()
+    await button('Go to error').click()
+    assert.equal(await page.getByRole('textbox').evaluate(el => el.selectionStart), 7)
     assert.deepEqual(errors, [])
   }
   finally {

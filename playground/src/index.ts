@@ -2,6 +2,11 @@ import { createApp } from 'vue'
 import './brand.css'
 
 async function mount() {
+  if (/^\/docs\/?$/.test(location.pathname)) {
+    document.title = 'JsonBloom · Documentation'
+    createApp((await import('./Docs.vue')).default).mount('#app')
+    return
+  }
   const editor = /^\/play(?:ground)?\/?$/.test(location.pathname)
   if (editor) {
     document.title = 'JsonBloom · Playground'

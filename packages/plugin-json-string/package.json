@@ -3,6 +3,11 @@
   "type": "module",
   "version": "0.0.1",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zyyv/JsonBloom.git",
+    "directory": "packages/plugin-json-string"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -18,5 +23,8 @@
   "dependencies": {
     "@jsonbloom/core": "workspace:*",
     "@jsonbloom/ui": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

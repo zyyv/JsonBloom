@@ -1,5 +1,9 @@
 name: Check
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -21,3 +25,12 @@ jobs:
       - run: pnpm run build:play
       - run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm run test:browser
+      - run: pnpm run size
+      - run: pnpm run release:check
+      - run: pnpm run test:visual
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diffs
+          path: visual-diffs/
+      - run: pnpm run test:frameworks

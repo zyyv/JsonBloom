@@ -21,6 +21,7 @@ const documentModel = computed(() => createModel({
   rules: props.rules,
   renderers: props.renderers,
   expandDepth: props.expandDepth,
+  defaultPreview: props.defaultPreview,
 }))
 const model = computed(() => ({
   ...documentModel.value,

@@ -32,7 +32,7 @@ const selected = shallowRef(examples[0])
           <span>{{ selected.id }}.json</span>
           <a :href="`/play?example=${selected.id}`"><SvgIcon :path="icons.play" :size="15" />Open in playground</a>
         </div>
-        <JsonBloom :key="selected.id" :data="selected.data" :icon="icons" :plugins="plugins" :theme="theme" />
+        <JsonBloom :key="selected.id" default-preview :data="selected.data" :icon="icons" :plugins="plugins" :theme="theme" />
       </div>
     </div>
   </section>

@@ -3,6 +3,11 @@
   "type": "module",
   "version": "0.0.1",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zyyv/JsonBloom.git",
+    "directory": "packages/plugin-markdown"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -19,5 +24,8 @@
     "@jsonbloom/core": "workspace:*",
     "@jsonbloom/ui": "workspace:*",
     "mdast-util-from-markdown": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

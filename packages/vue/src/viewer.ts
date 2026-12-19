@@ -12,6 +12,7 @@ export interface ViewerProps extends Options {
   data: unknown
   renderers?: Record<string, Component>
   iframeOrigins?: string[]
+  defaultPreview?: boolean
   expandDepth?: number
   showLineNumbers?: boolean
   focusPath?: readonly number[]

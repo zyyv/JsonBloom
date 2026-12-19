@@ -132,6 +132,7 @@ function renderTree(model: Model, refresh: () => void, s: Parts): KNode {
     const open = target !== undefined || (state.expanded ?? (model.props.expandDepth === undefined
       ? inline || !depth || (depth === 1 && !array)
       : depth <= Math.min(model.props.expandDepth, 64) && lineCount < 2000))
+    const preview = state.preview ?? (model.props.defaultPreview && depth === 1)
     const panel = plugin?.preview || plugin?.panel || plugin?.scrollPanel || kind === 'chart' || kind === 'palette'
     function renderPanel() {
       if (plugin?.panel)
@@ -220,15 +221,15 @@ function renderTree(model: Model, refresh: () => void, s: Parts): KNode {
                 : plugin?.iconKey
                   ? resolveIcon(model.props.icon, plugin.iconKey)
                   : plugin?.icon}
-              pressed={!!state.preview}
-              run={() => change({ preview: !state.preview, copyStatus: undefined })}
+              pressed={!!preview}
+              run={() => change({ preview: !preview, copyStatus: undefined })}
             />
           )}
           {group && extra(node)}
           {selected && focus.length > depth && <s.Hint>Match below automatic expansion limit</s.Hint>}
           {model.props.onSelectNode && <Outlet name="button" action="node-menu" title={`Copy options for ${node.key ?? 'root'}`} text="···" run={(event: { currentTarget: HTMLButtonElement }) => model.props.onSelectNode?.(node, event.currentTarget)} />}
         </s.Line>
-        {!!panel && state.preview && <s.Panel>{renderPanel()}</s.Panel>}
+        {!!panel && preview && <s.Panel>{renderPanel()}</s.Panel>}
         {multiline && (
           <>
             <s.Children>

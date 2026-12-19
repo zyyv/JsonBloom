@@ -137,13 +137,14 @@ export function JsonBloom(props: ViewerProps) {
   const [app] = useState(createViewerApp)
   const [popup, setPopup] = useState<Preview>()
   const [revision, refresh] = useReducer((n: number) => n + 1, 0)
-  const { data, icon, plugins, builtins, rules, renderers, expandDepth, tableMaxHeight, iframeOrigins, focusPath, onSelectNode, onChange } = props
+  const { data, icon, plugins, builtins, rules, renderers, defaultPreview, expandDepth, tableMaxHeight, iframeOrigins, focusPath, onSelectNode, onChange } = props
   const documentModel = useMemo(() => createModel({
     data,
     plugins,
     builtins,
     rules,
     renderers,
+    defaultPreview,
     expandDepth,
   }), [
     data,
@@ -151,6 +152,7 @@ export function JsonBloom(props: ViewerProps) {
     builtins,
     rules,
     renderers,
+    defaultPreview,
     expandDepth,
   ])
   const model = useMemo(() => ({
